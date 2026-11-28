@@ -31,9 +31,16 @@ iPhone and iPad.
 ## Checks
 
 - `swift test --package-path ArcKit`: 98 tests, 1 skipped, 0 failures.
-- The macOS build and the iPhone walk-through: this branch's `[build]` run. The walk scrolls a
-  film's page to its extras (m10a-film-extras), plays the first (m10b-extra-player), and closes
-  it before playing the film.
+- The macOS build, run 46183933974:
+  - **Both apps built.**
+  - **The iPhone walk** scrolled a film's page to its extras (m10a-film-extras) and played the
+    first (m10b-extra-player, still loading 4 s in on the simulator). It closed the extra and went
+    on through the player, Libraries and Watchlist to Watch Together's lobby (m19). It then timed
+    out looking for the Home tab after Leave, a step this change doesn't touch. The Recommended
+    branch's walk passed that step, so it needs another run.
+  - **The Apple TV walk** stopped looking for the player's Cast button. Main's Apple TV walk also
+    fails (run 46182763968), at a later step.
+  - The screenshots are in `2026-11-28-ios-extras/`.
 - Not tried on a real iPhone or iPad.
 
 ## Logging
