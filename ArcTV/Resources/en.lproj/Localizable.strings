@@ -472,3 +472,4 @@
 "downloads.delete_title" = "Delete Download?";
 "downloads.delete_body" = "“%@” will be removed from this device. It stays on the server.";
 "downloads.watch_offline" = "Watch Downloads";
+"downloads.started" = "Downloading “%@”";

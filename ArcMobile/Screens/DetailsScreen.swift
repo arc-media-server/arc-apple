@@ -416,48 +416,52 @@ struct MobileEpisodeRow: View {
     var body: some View {
         let wide = sizeClass == .regular
         let release = episode.upcomingRelease()
-        Button {
-            guard episode.available else { return }
-            browse.play(PlayRequest(item: episode, startMs: episode.resumeMs))
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
-                let hidden = episode.spoilerHidden(app.hideSpoilers)
-                Color.clear
-                    .aspectRatio(16.0 / 9.0, contentMode: .fit)
-                    .frame(width: wide ? 220 : 148)
-                    .overlay {
-                        ArtworkImage(path: episode.images?.primary)
-                            .blur(radius: hidden ? 12 : 0)
+        HStack(alignment: .top, spacing: 4) {
+            Button {
+                guard episode.available else { return }
+                browse.play(PlayRequest(item: episode, startMs: episode.resumeMs))
+            } label: {
+                HStack(alignment: .top, spacing: 12) {
+                    let hidden = episode.spoilerHidden(app.hideSpoilers)
+                    Color.clear
+                        .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                        .frame(width: wide ? 220 : 148)
+                        .overlay {
+                            ArtworkImage(path: episode.images?.primary)
+                                .blur(radius: hidden ? 12 : 0)
+                        }
+                        .overlay(alignment: .bottom) {
+                            if let p = MediaCard(item: episode).progress { MobileProgressBar(fraction: p).padding(6) }
+                        }
+                        .overlay(alignment: .topTrailing) { MobileWatchBadge(item: episode) }
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(unplaced ? episode.title : episode.episodeLine)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(ArcColor.foreground)
+                            .lineLimit(2)
+                        if let release {
+                            Text(L("details.releases", Item.releaseDay(release))).font(.caption).foregroundStyle(ArcColor.muted)
+                        } else if !episode.available {
+                            Text(L("details.not_on_disk")).font(.caption).foregroundStyle(ArcColor.muted)
+                        } else if let m = episode.runtimeMin, m > 0 {
+                            Text(runtimeText(m)).font(.caption).foregroundStyle(ArcColor.muted)
+                        }
+                        if let overview = episode.overview(hidingSpoilers: app.hideSpoilers) {
+                            Text(overview).font(.caption).foregroundStyle(ArcColor.muted).lineLimit(wide ? 3 : 2)
+                        }
                     }
-                    .overlay(alignment: .bottom) {
-                        if let p = MediaCard(item: episode).progress { MobileProgressBar(fraction: p).padding(6) }
-                    }
-                    .overlay(alignment: .topTrailing) { MobileWatchBadge(item: episode) }
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(unplaced ? episode.title : episode.episodeLine)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ArcColor.foreground)
-                        .lineLimit(2)
-                    if let release {
-                        Text(L("details.releases", Item.releaseDay(release))).font(.caption).foregroundStyle(ArcColor.muted)
-                    } else if !episode.available {
-                        Text(L("details.not_on_disk")).font(.caption).foregroundStyle(ArcColor.muted)
-                    } else if let m = episode.runtimeMin, m > 0 {
-                        Text(runtimeText(m)).font(.caption).foregroundStyle(ArcColor.muted)
-                    }
-                    if let overview = episode.overview(hidingSpoilers: app.hideSpoilers) {
-                        Text(overview).font(.caption).foregroundStyle(ArcColor.muted).lineLimit(wide ? 3 : 2)
-                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
                 }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
+                .opacity(episode.available ? 1 : 0.5)
+                .contentShape(Rectangle())
             }
-            .opacity(episode.available ? 1 : 0.5)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .contextMenu { TitleActions(item: episode) }
+            // Download beside it, as Plex's episode lists (beside the button, not inside it).
+            DownloadMark(item: episode)
         }
-        .buttonStyle(.plain)
-        .contextMenu { TitleActions(item: episode) }
     }
 }
 
