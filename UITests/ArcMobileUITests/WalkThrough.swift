@@ -112,6 +112,17 @@ final class MobileWalkThrough: XCTestCase {
                 press(download)
                 pause(2)
                 shot("m10c-film-download-sheet")
+                // Its Quality: Original, or a smaller copy with about how big it'll be. The walk
+                // keeps Original (the stand-in has only its one clip).
+                let quality = app.buttons["download-sheet.quality"]
+                if quality.waitForExistence(timeout: 2) {
+                    press(quality)
+                    pause(1)
+                    shot("m10c1-download-quality")
+                    let original = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Original'")).firstMatch
+                    if original.exists { press(original) }
+                    pause(1)
+                }
                 let start = app.buttons["download-sheet.start"]
                 if start.waitForExistence(timeout: 3) { press(start) }
                 pause(2)

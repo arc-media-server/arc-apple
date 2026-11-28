@@ -252,7 +252,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # Downloads (iPhone and iPad): the server may download; a download is ready at once and
         # its original is the sample clip, served in ranges, with a poster.
         if method == "GET" and path == "capabilities":
-            return self.json(200, {"features": {"downloads_original": {"supported": True, "available": True, "allowed": True}}})
+            on = {"supported": True, "available": True, "allowed": True}
+            return self.json(200, {"features": {"downloads_original": on, "downloads_converted": on},
+                                   "download_qualities": [{"id": "1080p", "max_height": 1080, "video_kbps": 8000},
+                                                          {"id": "720p", "max_height": 720, "video_kbps": 4000},
+                                                          {"id": "480p", "max_height": 480, "video_kbps": 1500}]})
         if parts[0] == "downloads":
             return self.downloads(method, parts, body)
         if method in ("PUT", "DELETE") or (method == "POST" and (path.endswith("/ping") or path == "auth/logout")):

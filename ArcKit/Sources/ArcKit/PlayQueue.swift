@@ -14,6 +14,8 @@ public struct Capabilities: Codable, Sendable {
         @Default<Defaults.False> public var allowed: Bool
     }
     @Default<Defaults.Dictionary<Feature>> public var features: [String: Feature]
+    /// The smaller copies the server can convert a download to (with `downloads_converted`).
+    @Default<Defaults.List<DownloadQuality>> public var downloadQualities: [DownloadQuality]
 
     /// Supported, available and allowed.
     public func usable(_ key: String) -> Bool {

@@ -15,6 +15,9 @@ final class DownloadManager {
     private(set) var index = OfflineIndex()
     /// The server lets this profile download (the capability and its grant).
     private(set) var usable = false
+    /// The smaller copies the server can convert to for this profile (`downloads_converted`);
+    /// empty when it offers only originals.
+    private(set) var qualities: [DownloadQuality] = []
     /// Whose downloads show: the server's address and the profile.
     private(set) var server: String?
     private(set) var profileId: String?
@@ -33,6 +36,17 @@ final class DownloadManager {
     /// Each request asks for this much; a cut-off connection loses at most one piece.
     private static let piece: Int64 = 16 * 1024 * 1024
     private static let lastKey = "downloads.offline_profile"
+    private static let qualityKey = "downloads.quality"
+
+    /// The quality last chosen on the Download screen (nil: Original), kept on this device and
+    /// offered first next time, if the server still has it.
+    var preferredQuality: String? {
+        get {
+            let id = UserDefaults.standard.string(forKey: Self.qualityKey)
+            return qualities.contains { $0.id == id } ? id : nil
+        }
+        set { UserDefaults.standard.set(newValue, forKey: Self.qualityKey) }
+    }
 
     init() {
         let config = URLSessionConfiguration.default
@@ -89,9 +103,12 @@ final class DownloadManager {
         profileId = profile.id
         UserDefaults.standard.set(profile.hasPin ? nil : "\(server)\n\(profile.id)", forKey: Self.lastKey)
         do {
-            usable = try await api.capabilities().usable("downloads_original")
+            let caps = try await api.capabilities()
+            usable = caps.usable("downloads_original")
+            qualities = usable && caps.usable("downloads_converted") ? caps.downloadQualities.filter { !$0.id.isEmpty } : []
         } catch {
             usable = false
+            qualities = []
             ArcLogApp.debug("downloads: capabilities unavailable (\(type(of: error)))")
         }
         startWorker()
@@ -102,6 +119,7 @@ final class DownloadManager {
         stopWorker()
         api = nil
         usable = false
+        qualities = []
         self.server = server
         self.profileId = profileId
     }
@@ -113,6 +131,7 @@ final class DownloadManager {
         if forget { UserDefaults.standard.removeObject(forKey: Self.lastKey) }
         api = nil
         usable = false
+        qualities = []
         server = nil
         profileId = nil
     }
@@ -122,16 +141,20 @@ final class DownloadManager {
 
     // MARK: - actions
 
-    /// Downloads `file` of a film or episode.
-    func start(_ item: Item, file: MediaFile) {
+    /// Downloads `file` of a film or episode: the original, or a copy the server converts to
+    /// `quality`.
+    func start(_ item: Item, file: MediaFile, quality: String? = nil) {
         guard let server, let profileId, title(for: item.id) == nil else { return }
         let title = OfflineTitle(id: UUID().uuidString.lowercased(), server: server, profileId: profileId, itemId: item.id,
-                                 fileId: file.id, title: item.title, kind: item.kind, seriesTitle: item.seriesTitle,
+                                 fileId: file.id, title: item.title, kind: item.kind,
+                                 quality: qualities.contains { $0.id == quality } ? quality : nil, seriesTitle: item.seriesTitle,
                                  season: item.seasonNumber, episode: item.episodeNumber, year: item.year,
-                                 durationMs: file.durationMs > 0 ? file.durationMs : item.durationMs, size: file.size ?? 0)
+                                 durationMs: file.durationMs > 0 ? file.durationMs : item.durationMs,
+                                 // A converted copy's size is known once the server has made it.
+                                 size: quality == nil ? file.size ?? 0 : 0)
         index.titles.append(title)
         save()
-        ArcLogApp.info("download added (\(item.kind))")
+        ArcLogApp.info("download added (\(item.kind), \(title.quality ?? "original"))")
         startWorker()
     }
 
@@ -147,6 +170,22 @@ final class DownloadManager {
             $0.phase = $0.downloadId == nil ? .preparing : .queued
             $0.problem = nil
         }
+        startWorker()
+    }
+
+    /// A converted copy that couldn't be made: download the original in its place. It's a new
+    /// download (a new key: the server keeps a key to the quality first asked for).
+    func downloadOriginal(_ id: String) {
+        guard let old = current(id), old.quality != nil else { return }
+        var fresh = OfflineTitle(id: UUID().uuidString.lowercased(), server: old.server, profileId: old.profileId, itemId: old.itemId,
+                                 fileId: old.fileId, title: old.title, kind: old.kind, seriesTitle: old.seriesTitle,
+                                 season: old.season, episode: old.episode, year: old.year, durationMs: old.durationMs, added: old.added)
+        fresh.overview = old.overview
+        fresh.positionMs = old.positionMs
+        delete(id)
+        index.titles.append(fresh)
+        save()
+        ArcLogApp.info("download changed to the original (\(old.kind))")
         startWorker()
     }
 
@@ -271,6 +310,14 @@ final class DownloadManager {
 
     private func current(_ id: String) -> OfflineTitle? { index.titles.first { $0.id == id } }
 
+    /// Keeps the conversion's percentage while the server makes the copy (saved only when it
+    /// moves); cleared once it's ready.
+    private func noteProgress(_ id: String, _ record: DownloadRecord) {
+        let percent = record.ready ? nil : record.progressPercent
+        guard current(id)?.convertPercent != percent else { return }
+        change(id) { $0.convertPercent = percent }
+    }
+
     /// Registers the download with the server (once: the same key answers with the same record)
     /// and waits for it to be prepared.
     private func prepare(_ id: String, _ api: ArcAPI) async throws {
@@ -280,19 +327,26 @@ final class DownloadManager {
             if let downloadId = title.downloadId {
                 record = try await api.download(downloadId)
             } else {
-                record = try await api.prepareDownload(itemId: title.itemId, fileId: title.fileId, key: title.id)
+                do {
+                    record = try await api.prepareDownload(itemId: title.itemId, fileId: title.fileId, key: title.id, quality: title.quality)
+                } catch let error as APIError where error.status == 503 && title.quality != nil {
+                    // Asking for a converted copy when the server can't encode at the moment.
+                    throw Stop.failed("conversion_unavailable")
+                }
                 change(id) { $0.downloadId = record.id }
             }
             var attempt = 0
+            noteProgress(id, record)
             while !record.ready {
                 if record.failed {
                     try? await api.releaseDownload(record.id)
                     change(id) { $0.downloadId = nil }
                     throw Stop.failed(record.reasonCode.isEmpty ? "prepare_failed" : record.reasonCode)
                 }
-                try await Task.sleep(for: .seconds(DownloadPolling.delay(attempt: attempt)))
+                try await Task.sleep(for: .seconds(DownloadPolling.delay(attempt: attempt, converting: record.progressPercent != nil)))
                 attempt += 1
                 record = try await api.download(record.id)
+                noteProgress(id, record)
             }
         } catch let error as APIError {
             throw Self.stop(error)
@@ -425,6 +479,7 @@ final class DownloadManager {
         change(id) {
             $0.downloadId = nil
             $0.revision = nil
+            $0.convertPercent = nil
             $0.received = 0
             $0.phase = .preparing
         }

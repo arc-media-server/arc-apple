@@ -11,6 +11,8 @@ struct MobileDownloadsScreen: View {
     var leave: (() -> Void)? = nil
     @State private var playing: OfflineTitle?
     @State private var deleting: OfflineTitle?
+    /// A smaller copy that couldn't be made: try again, or the original instead.
+    @State private var retrying: OfflineTitle?
 
     var body: some View {
         Group {
@@ -48,6 +50,14 @@ struct MobileDownloadsScreen: View {
         } message: { title in
             Text(L("downloads.delete_body", title.title))
         }
+        .confirmationDialog(L("downloads.retry_title"), isPresented: Binding(get: { retrying != nil }, set: { if !$0 { retrying = nil } }),
+                            presenting: retrying) { title in
+            Button(L("downloads.original_instead")) { downloads.downloadOriginal(title.id) }
+            Button(L("common.retry")) { downloads.resume(title.id) }
+            Button(L("common.cancel"), role: .cancel) {}
+        } message: { title in
+            Text(OfflineText.problem(title.problem))
+        }
     }
 
     private func row(_ title: OfflineTitle) -> some View {
@@ -61,7 +71,9 @@ struct MobileDownloadsScreen: View {
                         Text(line).font(.subheadline).foregroundStyle(ArcColor.muted).lineLimit(1)
                     }
                     Text(OfflineText.status(title)).font(.footnote).foregroundStyle(title.phase == .failed ? ArcColor.error : ArcColor.muted)
-                    if title.phase == .downloading || title.phase == .paused {
+                    if let converting = title.convertFraction {
+                        ProgressView(value: converting).tint(ArcColor.muted)
+                    } else if title.phase == .downloading || title.phase == .paused {
                         ProgressView(value: title.fraction).tint(ArcColor.foreground)
                     }
                 }
@@ -79,12 +91,17 @@ struct MobileDownloadsScreen: View {
             } else if title.phase == .paused || title.phase == .failed {
                 Button { downloads.resume(title.id) } label: { Label(L("downloads.resume"), systemImage: "arrow.down") }
             }
+            // A smaller copy the server couldn't make: the original instead.
+            if title.phase == .failed, title.quality != nil {
+                Button { downloads.downloadOriginal(title.id) } label: { Label(L("downloads.original_instead"), systemImage: "doc") }
+            }
         }
     }
 
     private func open(_ title: OfflineTitle) {
         switch title.phase {
         case .available: if downloads.fileURL(title) != nil { playing = title }
+        case .failed where title.quality != nil: retrying = title
         case .paused, .failed: downloads.resume(title.id)
         default: break
         }
@@ -145,12 +162,15 @@ enum OfflineText {
 
     static func status(_ t: OfflineTitle) -> String {
         switch t.phase {
-        case .preparing: return L("downloads.preparing")
+        // A converted copy is made first, which can take a while.
+        case .preparing:
+            guard let quality = t.quality else { return L("downloads.preparing") }
+            return t.convertPercent.map { L("downloads.converting_percent", quality, min(99, $0)) } ?? L("downloads.converting", quality)
         case .queued: return L("downloads.waiting")
         case .downloading: return L("downloads.progress", Int(t.fraction * 100), size(t.size))
         case .paused: return L("downloads.paused", Int(t.fraction * 100))
         case .verifying: return L("downloads.checking")
-        case .available: return L("downloads.done", size(t.size))
+        case .available: return t.quality.map { L("downloads.done_quality", $0, size(t.size)) } ?? L("downloads.done", size(t.size))
         case .failed: return problem(t.problem)
         }
     }
@@ -160,6 +180,10 @@ enum OfflineText {
         case "no_space": return L("downloads.failed_space")
         case "not_allowed": return L("downloads.failed_not_allowed")
         case "unsupported": return L("downloads.failed_unsupported")
+        case "conversion_unavailable": return L("downloads.failed_conversion_unavailable")
+        case "conversion_storage_limit": return L("downloads.failed_conversion_storage")
+        case "conversion_video_unsupported", "conversion_tone_mapping_unavailable", "conversion_source_unreadable":
+            return L("downloads.failed_conversion_title")
         default: return L("downloads.failed")
         }
     }
@@ -234,7 +258,7 @@ struct DownloadMark: View {
                 default:
                     ZStack {
                         Circle().stroke(ArcColor.surface3, lineWidth: 2.5)
-                        Circle().trim(from: 0, to: max(0.03, held.fraction))
+                        Circle().trim(from: 0, to: max(0.03, held.convertFraction ?? held.fraction))
                             .stroke(ArcColor.foreground, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }

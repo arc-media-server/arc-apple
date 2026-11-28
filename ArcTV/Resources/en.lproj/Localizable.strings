@@ -455,7 +455,7 @@
 "downloads.remove" = "Remove Download";
 "downloads.empty_title" = "No Downloads";
 "downloads.empty_body" = "Download films, episodes, seasons or whole shows from their page or menu to watch them without a connection.";
-"downloads.footer" = "Downloads are the original files, kept on this device for this profile. Where you stop watching a download is remembered on this device only.";
+"downloads.footer" = "Downloads are kept on this device for this profile. Where you stop watching a download is remembered on this device only.";
 "downloads.preparing" = "Preparing…";
 "downloads.waiting" = "Waiting";
 "downloads.progress" = "Downloading · %1$d%% of %2$@";
@@ -486,3 +486,17 @@
 "downloads.watched" = "Watched";
 "downloads.load_failed" = "Couldn't read what's available to download.";
 "downloads.sheet_footer" = "Downloads are the original files, kept on this device for this profile. They download one at a time.";
+"downloads.quality" = "Quality";
+"downloads.quality_original" = "Original";
+"downloads.quality_original_size" = "Original · %@";
+"downloads.quality_preset_size" = "%1$@ · About %2$@";
+"downloads.quality_original_footer" = "The original file, with all its audio tracks, subtitles and HDR. Downloads are kept on this device for this profile, one at a time.";
+"downloads.quality_converted_footer" = "A smaller copy the server makes first, which can take a while: one stereo audio track, no subtitles inside the file, and no HDR. Sizes are estimates.";
+"downloads.converting" = "Converting to %@…";
+"downloads.converting_percent" = "Converting to %1$@ · %2$d%%";
+"downloads.done_quality" = "Downloaded · %1$@ · %2$@";
+"downloads.failed_conversion_unavailable" = "The server can't make smaller copies right now.";
+"downloads.failed_conversion_storage" = "The server has no room to make more smaller copies. Try later, or download the original.";
+"downloads.failed_conversion_title" = "A smaller copy of this title can't be made. Download the original instead.";
+"downloads.original_instead" = "Download Original Instead";
+"downloads.retry_title" = "Didn't Download";
