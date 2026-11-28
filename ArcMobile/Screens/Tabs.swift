@@ -39,18 +39,21 @@ struct MobileTabs: View {
             Tab(L("tab.search"), systemImage: "magnifyingglass", value: "search", role: .search) {
                 MobileStack(link: .constant(nil), settings: $settings) { MobileSearchScreen() }
             }
-            // The iPad's sidebar: each library, then Playlists, under Libraries.
-            TabSection(L("mobile.tab_libraries")) {
-                ForEach(libraries) { lib in
-                    Tab(lib.name, systemImage: MobileLibrariesScreen.icon(lib), value: "lib:\(lib.id)") {
-                        MobileStack(link: .constant(nil), settings: $settings) { MobileLibraryScreen(library: lib) }
+            // The iPad's sidebar: each library, then Playlists, under Libraries. Only at iPad
+            // width: hidden tabs still count on iPhone, where iOS would add a More button for them.
+            if sizeClass != .compact {
+                TabSection(L("mobile.tab_libraries")) {
+                    ForEach(libraries) { lib in
+                        Tab(lib.name, systemImage: MobileLibrariesScreen.icon(lib), value: "lib:\(lib.id)") {
+                            MobileStack(link: .constant(nil), settings: $settings) { MobileLibraryScreen(library: lib) }
+                        }
+                        .defaultVisibility(.hidden, for: .tabBar)
+                    }
+                    Tab(L("tab.playlists"), systemImage: "list.bullet.rectangle", value: "playlists") {
+                        MobileStack(link: .constant(nil), settings: $settings) { MobilePlaylistsScreen() }
                     }
                     .defaultVisibility(.hidden, for: .tabBar)
                 }
-                Tab(L("tab.playlists"), systemImage: "list.bullet.rectangle", value: "playlists") {
-                    MobileStack(link: .constant(nil), settings: $settings) { MobilePlaylistsScreen() }
-                }
-                .defaultVisibility(.hidden, for: .tabBar)
             }
         }
         .tabViewStyle(.sidebarAdaptable)
