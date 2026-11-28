@@ -452,6 +452,8 @@
 "downloads.title" = "Downloads";
 "downloads.download" = "Download";
 "downloads.cancel" = "Cancel Download";
+"downloads.manage_title" = "Download";
+"downloads.manage_body" = "“%@” · %@";
 "downloads.remove" = "Remove Download";
 "downloads.empty_title" = "No Downloads";
 "downloads.empty_body" = "Download films, episodes, seasons or whole shows from their page or menu to watch them without a connection.";

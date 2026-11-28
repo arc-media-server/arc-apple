@@ -4,7 +4,8 @@ import UIKit
 
 /// Downloads: this profile's films and episodes kept on the device, newest first, as Plex's
 /// Downloads. Each shows how far it has got; a downloaded one plays from the device, with or
-/// without a connection. Swipe to pause, carry on or delete.
+/// without a connection. Swipe or hold a row to pause, carry on, cancel or delete; tapping one
+/// that's still downloading offers Pause and Cancel Download.
 struct MobileDownloadsScreen: View {
     @Environment(DownloadManager.self) private var downloads
     /// Watching with no connection (from Who's watching): a button to go back.
@@ -13,6 +14,8 @@ struct MobileDownloadsScreen: View {
     @State private var deleting: OfflineTitle?
     /// A smaller copy that couldn't be made: try again, or the original instead.
     @State private var retrying: OfflineTitle?
+    /// A download still under way, tapped: pause it or cancel it.
+    @State private var managing: OfflineTitle?
 
     var body: some View {
         Group {
@@ -50,6 +53,14 @@ struct MobileDownloadsScreen: View {
         } message: { title in
             Text(L("downloads.delete_body", title.title))
         }
+        .confirmationDialog(L("downloads.manage_title"), isPresented: Binding(get: { managing != nil }, set: { if !$0 { managing = nil } }),
+                            presenting: managing) { title in
+            Button(L("downloads.pause")) { downloads.pause(title.id) }
+            Button(L("downloads.cancel"), role: .destructive) { downloads.delete(title.id) }
+            Button(L("common.close"), role: .cancel) {}
+        } message: { title in
+            Text(L("downloads.manage_body", title.title, OfflineText.status(title)))
+        }
         .confirmationDialog(L("downloads.retry_title"), isPresented: Binding(get: { retrying != nil }, set: { if !$0 { retrying = nil } }),
                             presenting: retrying) { title in
             Button(L("downloads.original_instead")) { downloads.downloadOriginal(title.id) }
@@ -84,17 +95,26 @@ struct MobileDownloadsScreen: View {
         .buttonStyle(.plain)
         .listRowBackground(ArcColor.surface2)
         .accessibilityIdentifier("downloads.row")
-        .swipeActions(edge: .trailing) {
+        .swipeActions(edge: .trailing) { actions(title) }
+        .contextMenu { actions(title) }
+    }
+
+    /// The row's actions, in its swipe and its menu (holding it). A download that isn't finished
+    /// says Cancel Download rather than Delete.
+    @ViewBuilder private func actions(_ title: OfflineTitle) -> some View {
+        if title.phase == .available {
             Button(role: .destructive) { deleting = title } label: { Label(L("downloads.delete"), systemImage: "trash") }
-            if title.pending {
-                Button { downloads.pause(title.id) } label: { Label(L("downloads.pause"), systemImage: "pause") }
-            } else if title.phase == .paused || title.phase == .failed {
-                Button { downloads.resume(title.id) } label: { Label(L("downloads.resume"), systemImage: "arrow.down") }
-            }
-            // A smaller copy the server couldn't make: the original instead.
-            if title.phase == .failed, title.quality != nil {
-                Button { downloads.downloadOriginal(title.id) } label: { Label(L("downloads.original_instead"), systemImage: "doc") }
-            }
+        } else {
+            Button(role: .destructive) { downloads.delete(title.id) } label: { Label(L("downloads.cancel"), systemImage: "xmark") }
+        }
+        if title.pending {
+            Button { downloads.pause(title.id) } label: { Label(L("downloads.pause"), systemImage: "pause") }
+        } else if title.phase == .paused || title.phase == .failed {
+            Button { downloads.resume(title.id) } label: { Label(L("downloads.resume"), systemImage: "arrow.down") }
+        }
+        // A smaller copy the server couldn't make: the original instead.
+        if title.phase == .failed, title.quality != nil {
+            Button { downloads.downloadOriginal(title.id) } label: { Label(L("downloads.original_instead"), systemImage: "doc") }
         }
     }
 
@@ -103,7 +123,7 @@ struct MobileDownloadsScreen: View {
         case .available: if downloads.fileURL(title) != nil { playing = title }
         case .failed where title.quality != nil: retrying = title
         case .paused, .failed: downloads.resume(title.id)
-        default: break
+        default: managing = title
         }
     }
 }
