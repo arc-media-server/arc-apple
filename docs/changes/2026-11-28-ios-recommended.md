@@ -32,9 +32,14 @@ without the hero (#51) is merged.
 ## Checks
 
 - `swift test --package-path ArcKit`: 98 tests, 1 skipped, 0 failures.
-- The macOS build and the iPhone walk-through: this branch's `[build]` run. The walk now opens the
-  first library on Recommended (m13-library-recommended, m13a-library-recommended-rows), then
-  taps Browse (m13b-library) before Sort.
+- The macOS build, run 46183474254:
+  - **Both apps built.**
+  - **The iPhone walk passed.** It now opens the first library on Recommended
+    (m13-library-recommended, m13a-library-recommended-rows), then taps Browse (m13b-library)
+    before Sort. The screenshots are in `2026-11-28-ios-recommended/`.
+  - **The Apple TV walk failed at its last step,** looking for the Recommended tab after
+    17a-library-recommended-rows. Main fails at the same step in the same way (run 46182763968),
+    so this branch didn't cause it.
 - Not tried on a real iPhone or iPad.
 
 ## Logging
