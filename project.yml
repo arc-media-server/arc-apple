@@ -137,6 +137,9 @@ targets:
       - path: ArcTV/Player/DeviceCaps.swift
       - path: ArcTV/Player/NowPlaying.swift
       - path: ArcTV/Player/PlayerModel.swift
+      - path: ArcTV/Player/PrerollQueue.swift
+      - path: ArcTV/Player/ThemeMusic.swift
+      - path: ArcTV/Player/TrickplayThumb.swift
       - path: ArcTV/Together/WatchTogetherModel.swift
       # The TV's strings (en.lproj, so iOS finds them as a localisation), not its asset catalogue.
       - path: ArcTV/Resources

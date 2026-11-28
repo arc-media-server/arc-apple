@@ -24,9 +24,17 @@ final class AVPlayerEngine: PlaybackEngine {
         surface.playerLayer.player = player
         surface.playerLayer.videoGravity = .resizeAspect
         surface.backgroundColor = .black
+        #if os(iOS)
+        // AirPlay to an Apple TV sends the video itself, not this screen's mirror.
+        player.allowsExternalPlayback = true
+        player.usesExternalPlaybackWhileExternalScreenIsActive = true
+        #endif
     }
 
     var view: UIView { surface }
+    var pictureLayer: PictureLayer? { .player(surface.playerLayer) }
+    /// AirPlay: Apple's player sends the stream itself to the Apple TV.
+    var playingElsewhere: Bool { player.isExternalPlaybackActive }
 
     func load(_ url: URL, headers: [String: String], startSeconds: Double) {
         reset()
