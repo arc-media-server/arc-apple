@@ -41,8 +41,13 @@ The next item on the iPhone and iPad list (arc-apple#2).
 
 ## Checks
 
-- The macOS build and the iPhone simulator walk-through run on this PR's `[build]` run. The
-  player's screenshot shows the new buttons.
+- The macOS build and the iPhone simulator walk-through passed on run 46171737600 (its first attempt
+  stopped when the profile tap didn't register; the re-run went through all 22 screenshots, the
+  Watch Together waiting screen included). The Apple TV walk stops at its Search keyboard step, as
+  it did before this change.
+- `m11-player.jpg` in `2026-11-28-ios-pip-airplay/`: the player's top bar with the AirPlay button.
+  The Picture in Picture button appears only when iOS says it's possible, and the simulator didn't
+  offer it, so it isn't in the screenshot.
 - The simulator can't show Picture in Picture's window or reach an AirPlay device. Neither has been
   tried on a real iPhone or iPad, and both need that before they count as checked:
   - starting Picture in Picture from the button and by swiping home;
