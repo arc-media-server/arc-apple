@@ -295,10 +295,7 @@ struct LibraryView: View {
         case .recommended:
             let (answer, failed) = await loadPage(app, "library recommended") { try await $0.recommended(libraryId: library.id) }
             if let answer {
-                recommended = answer.rows.map { row in
-                    LoadedRow(id: row.id, title: rowTitle(row), style: rowStyle(row),
-                              cards: row.items.map { MediaCard(item: $0) }, continueRow: row.type == "continue")
-                }.filter { !$0.cards.isEmpty }
+                recommended = recommendedRows(answer, library: library)
                 ArcLogApp.debug("library \(library.id): \(recommended.count) recommended rows in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
             }
             problem = failed
@@ -376,20 +373,6 @@ struct LibraryView: View {
     private func loadFacets() async {
         let (answer, _) = await loadPage(app, "library filters") { try await $0.facets(libraryId: library.id) }
         facets = answer ?? facets
-    }
-
-    private func rowTitle(_ row: RecommendedRow) -> String {
-        switch recommendedTitle(row, libraryName: library.name, libraryKind: library.kind) {
-        case .key(let key, let name?): return L(key, name)
-        case .key(let key, nil): return L(key)
-        case .server(let title): return title
-        }
-    }
-
-    /// The shared layout's look, else posters, with wide pictures for episodes and what's in progress.
-    private func rowStyle(_ row: RecommendedRow) -> CardStyle {
-        if let saved = cardStyle(saved: row.style) { return saved }
-        return row.type == "continue" || (row.type == "recently_watched" && library.kind == "shows") ? .thumb : .poster
     }
 
     private func sortName(_ sort: LibrarySort) -> String {

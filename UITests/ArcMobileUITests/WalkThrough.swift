@@ -99,7 +99,8 @@ final class MobileWalkThrough: XCTestCase {
             back(app)
         }
 
-        // Libraries: its button opens the menu of libraries; the first one's grid, and its Sort menu.
+        // Libraries: its button opens the menu of libraries; the first one opens on Recommended,
+        // then Browse shows its grid, and its Sort menu.
         tap(app.tabBars.buttons["Libraries"])
         pause(2)
         shot("m12-libraries")
@@ -107,7 +108,15 @@ final class MobileWalkThrough: XCTestCase {
         if firstLibrary.waitForExistence(timeout: 4) {
             press(firstLibrary)
             pause(4)
-            shot("m13-library")
+            shot("m13-library-recommended")
+            app.swipeUp()
+            pause(2)
+            shot("m13a-library-recommended-rows")
+            app.swipeDown()
+            pause(1)
+            tap(app.buttons["Browse"])
+            pause(4)
+            shot("m13b-library")
             let sort = app.buttons["library.sort"]
             if sort.exists {
                 tap(sort)
