@@ -24,6 +24,9 @@ struct MobileDetailsScreen: View {
     @State private var problem: String?
     @State private var wash: [Color]?
     @State private var overviewOpen = false
+    /// The title's theme tune, played once per visit (not again on coming back from the player).
+    @State private var theme = ThemeMusic()
+    @State private var themePlayed = false
 
     private var shown: Item { item ?? initial }
     private var wide: Bool { sizeClass == .regular }
@@ -80,6 +83,11 @@ struct MobileDetailsScreen: View {
             wash = colors.map(Color.init)
         }
         .onChange(of: app.liveTitle) { if browse.playing == nil { Task { await load() } } }
+        // The theme tune, once the title is read; it fades out when the player opens or the page
+        // goes.
+        .task(id: item?.id) { await startTheme() }
+        .onDisappear { theme.stop() }
+        .onChange(of: browse.playing) { _, now in if now != nil { theme.stop() } }
     }
 
     // MARK: The top
@@ -295,6 +303,18 @@ struct MobileDetailsScreen: View {
                 ArcLogApp.warn("title action season watched failed: \(type(of: error))")
             }
         }
+    }
+
+    /// Plays the theme tune of a film or show (not an episode), as the Apple TV and the web do,
+    /// when the profile's Theme Music is on.
+    private func startTheme() async {
+        guard !themePlayed, let item, !item.isEpisode, let path = item.themeUrl,
+              browse.playing == nil, let api = app.api, let url = api.absolute(path) else { return }
+        themePlayed = true
+        // On unless turned off; if the preferences can't be read, play it as the web would.
+        let on = (try? await api.prefs())?.themeMusic ?? true
+        guard on, !Task.isCancelled, browse.playing == nil else { return }
+        theme.play(url, headers: api.authorization)
     }
 
     private func load() async {

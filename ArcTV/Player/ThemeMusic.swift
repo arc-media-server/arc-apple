@@ -13,6 +13,11 @@ final class ThemeMusic {
 
     func play(_ url: URL, headers: [String: String]) {
         clear()
+        #if os(iOS)
+        // Background sound, as iOS expects: quiet with the silent switch on, and mixed with (not
+        // stopping) music from another app. The player sets its own when it opens.
+        try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        #endif
         let asset = AVURLAsset(url: url, options: headers.isEmpty ? [:] : ["AVURLAssetHTTPHeaderFieldsKey": headers])
         let item = AVPlayerItem(asset: asset)
         let player = AVPlayer(playerItem: item)

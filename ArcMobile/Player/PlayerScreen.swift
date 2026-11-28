@@ -13,6 +13,7 @@ struct MobilePlayerScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Browse.self) private var browse
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var sizeClass
     let request: PlayRequest
 
     @State private var model: PlayerModel?
@@ -333,6 +334,7 @@ struct MobilePlayerScreen: View {
             })
             .disabled(model.loading || model.durationMs <= 0)
             .accessibilityIdentifier("player.timeline")
+            .overlay(alignment: .topLeading) { scrubThumb(model, duration: duration) }
             HStack {
                 Text(PlayerText.time(Int64(at)))
                 Spacer()
@@ -340,6 +342,25 @@ struct MobilePlayerScreen: View {
             }
             .font(.caption.monospacedDigit())
             .foregroundStyle(ArcColor.muted)
+        }
+    }
+
+    /// While the timeline is dragged: the picture at that point (Arc's timeline thumbnails, when
+    /// the file has them) above the marker, with the chapter's name, as on the Apple TV.
+    @ViewBuilder private func scrubThumb(_ model: PlayerModel, duration: Double) -> some View {
+        if let scrubMs, let trick = model.trickplay, let spot = trick.thumbnail(at: Int64(scrubMs)) {
+            GeometryReader { g in
+                let width: CGFloat = sizeClass == .regular ? 240 : 168
+                let height = CGFloat(trick.info.height) * width / CGFloat(max(1, trick.info.width))
+                let x = min(max(0, g.size.width * scrubMs / duration - width / 2), max(0, g.size.width - width))
+                TrickplayThumb(sheet: spot.sheet, x: spot.x, y: spot.y, info: trick.info,
+                               chapter: model.chapters.last(where: { Double($0.startMs) <= scrubMs })?.title,
+                               width: width, corner: 8)
+                    .fixedSize()
+                    .offset(x: x, y: -height - 14)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 
@@ -616,7 +637,8 @@ final class MobileAppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 
-private struct MobileEngineSurface: UIViewRepresentable {
+/// An engine's picture as a view (the player and pre-rolls).
+struct MobileEngineSurface: UIViewRepresentable {
     let engine: PlaybackEngine
     func makeUIView(context: Context) -> UIView { engine.view }
     func updateUIView(_ uiView: UIView, context: Context) {}

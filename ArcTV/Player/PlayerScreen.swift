@@ -569,44 +569,6 @@ private struct EngineSurface: UIViewRepresentable {
     func updateUIView(_ uiView: UIView, context: Context) {}
 }
 
-/// One timeline thumbnail, cut from its sheet, at 360 points wide.
-struct TrickplayThumb: View {
-    @Environment(AppModel.self) private var app
-    let sheet: String
-    let x: Int
-    let y: Int
-    let info: Trickplay.Info
-    let chapter: String?
-    @State private var image: UIImage?
-
-    var body: some View {
-        let scale = 360 / CGFloat(max(1, info.width))
-        let height = CGFloat(info.height) * scale
-        VStack(alignment: .leading, spacing: 8) {
-            ZStack(alignment: .topLeading) {
-                if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .frame(width: CGFloat(info.width * info.columns) * scale, height: CGFloat(info.height * info.rows) * scale)
-                        .offset(x: -CGFloat(x) * scale, y: -CGFloat(y) * scale)
-                } else {
-                    ArcColor.surface2
-                }
-            }
-            .frame(width: 360, height: height, alignment: .topLeading)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            if let chapter, !chapter.isEmpty {
-                Text(chapter).font(.caption.weight(.semibold)).lineLimit(1).frame(width: 360, alignment: .leading)
-            }
-        }
-        .frame(height: height, alignment: .bottom)
-        .task(id: sheet) {
-            guard let api = app.api, let url = api.absolute(sheet) else { return }
-            image = await ArtworkLoader.shared.image(url, headers: api.authorization)
-        }
-    }
-}
-
 private struct ProblemPane: View {
     let message: String
     let retry: () -> Void
