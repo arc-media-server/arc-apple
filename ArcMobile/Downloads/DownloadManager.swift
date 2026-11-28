@@ -18,6 +18,17 @@ final class DownloadManager {
     /// The smaller copies the server can convert to for this profile (`downloads_converted`);
     /// empty when it offers only originals.
     private(set) var qualities: [DownloadQuality] = []
+    /// Why there are no smaller copies, for the Download screen to say.
+    private(set) var smaller: SmallerCopies = .unsupported
+
+    enum SmallerCopies: String {
+        /// The server offers them (`qualities` lists them).
+        case offered
+        /// The server knows them but can't make them now (no converter found).
+        case unavailable
+        /// The server is older than smaller copies, or doesn't say.
+        case unsupported
+    }
     /// Whose downloads show: the server's address and the profile.
     private(set) var server: String?
     private(set) var profileId: String?
@@ -102,16 +113,45 @@ final class DownloadManager {
         self.server = server
         profileId = profile.id
         UserDefaults.standard.set(profile.hasPin ? nil : "\(server)\n\(profile.id)", forKey: Self.lastKey)
-        do {
-            let caps = try await api.capabilities()
-            usable = caps.usable("downloads_original")
-            qualities = usable && caps.usable("downloads_converted") ? caps.downloadQualities.filter { !$0.id.isEmpty } : []
-        } catch {
-            usable = false
-            qualities = []
-            ArcLogApp.debug("downloads: capabilities unavailable (\(type(of: error)))")
-        }
+        await readCapabilities(api, log: true)
         startWorker()
+    }
+
+    /// Asks the server again what it offers (the Download screen, each time it opens), so a
+    /// server updated while the app was open is noticed.
+    func refreshCapabilities() async {
+        guard let api else { return }
+        await readCapabilities(api, log: false)
+    }
+
+    private func readCapabilities(_ api: ArcAPI, log: Bool) async {
+        let caps: Capabilities
+        do {
+            caps = try await api.capabilities()
+        } catch {
+            // Keep what was known: a passing failure shouldn't hide Download.
+            if log {
+                usable = false
+                qualities = []
+                smaller = .unsupported
+            }
+            ArcLogApp.debug("downloads: capabilities unavailable (\(type(of: error)))")
+            return
+        }
+        usable = caps.usable("downloads_original")
+        let converted = caps.features["downloads_converted"]
+        let presets = caps.downloadQualities.filter { !$0.id.isEmpty }
+        let was = smaller
+        if usable && caps.usable("downloads_converted") && !presets.isEmpty {
+            qualities = presets
+            smaller = .offered
+        } else {
+            qualities = []
+            smaller = converted?.supported == true ? .unavailable : .unsupported
+        }
+        if log || was != smaller {
+            ArcLogApp.info("downloads: originals \(usable ? "allowed" : "not allowed"), smaller copies \(smaller.rawValue)")
+        }
     }
 
     /// Watching downloads with no connection: the profile's list, nothing fetched.
@@ -120,6 +160,7 @@ final class DownloadManager {
         api = nil
         usable = false
         qualities = []
+        smaller = .unsupported
         self.server = server
         self.profileId = profileId
     }
@@ -132,6 +173,7 @@ final class DownloadManager {
         api = nil
         usable = false
         qualities = []
+        smaller = .unsupported
         server = nil
         profileId = nil
     }
