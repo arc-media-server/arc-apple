@@ -7,9 +7,7 @@ import SwiftUI
 struct MobileSettingsScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @State private var prefs: Prefs?
-    @State private var problem: String?
-    @State private var savingMissingEpisodes = false
+    @State private var model = SettingsModel()
     @State private var confirmSignOut = false
     @AppStorage(EngineChoice.key) private var engine = ""
 
@@ -33,21 +31,21 @@ struct MobileSettingsScreen: View {
                     }
                 }
                 Section(L("settings.playback")) {
-                    if let prefs {
-                        Toggle(L("settings.auto_play"), isOn: binding(prefs.autoPlay, "auto_play") { $0.autoPlay = $1 })
-                        Toggle(L("settings.auto_skip"), isOn: binding(prefs.autoSkip, "auto_skip") { $0.autoSkip = $1 })
-                        Toggle(L("settings.theme_music"), isOn: binding(prefs.themeMusic, "theme_music") { $0.themeMusic = $1 })
-                        Toggle(L("settings.hide_spoilers"), isOn: binding(prefs.hideSpoilers, "hide_spoilers") { $0.hideSpoilers = $1 })
-                        Toggle(L("settings.show_missing_episodes"), isOn: binding(prefs.showMissingEpisodes, "show_missing_episodes") { $0.showMissingEpisodes = $1 })
-                            .disabled(savingMissingEpisodes)
-                        Picker(L("settings.subtitles"), selection: Binding(get: { prefs.subtitleMode }, set: { mode in save("subtitle_mode", .string(mode)) { $0.subtitleMode = mode } })) {
+                    if let prefs = model.prefs {
+                        Toggle(L("settings.auto_play"), isOn: model.toggle(app, "auto_play", prefs.autoPlay) { $0.autoPlay = $1 })
+                        Toggle(L("settings.auto_skip"), isOn: model.toggle(app, "auto_skip", prefs.autoSkip) { $0.autoSkip = $1 })
+                        Toggle(L("settings.theme_music"), isOn: model.toggle(app, "theme_music", prefs.themeMusic) { $0.themeMusic = $1 })
+                        Toggle(L("settings.hide_spoilers"), isOn: model.toggle(app, "hide_spoilers", prefs.hideSpoilers) { $0.hideSpoilers = $1 })
+                        Toggle(L("settings.show_missing_episodes"), isOn: model.toggle(app, "show_missing_episodes", prefs.showMissingEpisodes) { $0.showMissingEpisodes = $1 })
+                            .disabled(model.savingMissingEpisodes)
+                        Picker(L("settings.subtitles"), selection: Binding(get: { prefs.subtitleMode }, set: { mode in model.save(app, "subtitle_mode", .string(mode)) { $0.subtitleMode = mode } })) {
                             Text(L("settings.subtitles_last")).tag("")
                             Text(L("settings.subtitles_foreign")).tag("foreign")
                             Text(L("settings.subtitles_always")).tag("always")
                             Text(L("settings.subtitles_manual")).tag("manual")
                         }
-                        if let problem { Text(problem).foregroundStyle(ArcColor.error) }
-                    } else if let problem {
+                        if let problem = model.problem { Text(problem).foregroundStyle(ArcColor.error) }
+                    } else if let problem = model.problem {
                         Text(problem).foregroundStyle(ArcColor.error)
                     } else {
                         ProgressView()
@@ -84,6 +82,15 @@ struct MobileSettingsScreen: View {
                     }
                     Button(L("profiles.sign_out"), role: .destructive) { confirmSignOut = true }
                 }
+                // Send logs, as on the Apple TV: the app's recent events, for the server's admin.
+                Section {
+                    Toggle(L("diagnostics.detailed"), isOn: Binding(get: { model.detailedLogs }, set: { model.setDetailedLogs($0) }))
+                    Button(L("diagnostics.send")) { model.sendLogs(app) }
+                        .accessibilityIdentifier("send-device-logs")
+                        .disabled(model.sendingLogs)
+                } footer: {
+                    Text(model.logStatus ?? L("diagnostics.note"))
+                }
                 Section {
                     NavigationLink { MobileAboutScreen() } label: {
                         LabeledContent(L("settings.about"), value: AboutText.appVersion)
@@ -108,50 +115,9 @@ struct MobileSettingsScreen: View {
             }
         }
         .task { await app.refreshProfile() }
-        .task { await load() }
-        .onChange(of: prefs?.hideSpoilers) { _, on in if let on { app.hideSpoilers = on } }
-    }
-
-    private func binding(_ value: Bool, _ key: String, _ apply: @escaping (inout Prefs, Bool) -> Void) -> Binding<Bool> {
-        Binding(get: { value }, set: { new in save(key, .bool(new)) { apply(&$0, new) } })
-    }
-
-    /// Shows the change at once and sends just that preference; puts it back if Arc refuses it
-    /// (as the Apple TV's Settings).
-    private func save(_ key: String, _ value: JSONValue, _ apply: (inout Prefs) -> Void) {
-        guard var changed = prefs, let api = app.api else { return }
-        let changesMissingEpisodes = key == "show_missing_episodes"
-        if changesMissingEpisodes {
-            guard !savingMissingEpisodes else { return }
-            savingMissingEpisodes = true
-        }
-        let before = prefs
-        let profileId = app.profile?.id
-        apply(&changed)
-        prefs = changed
-        problem = nil
-        Task {
-            defer { if changesMissingEpisodes { savingMissingEpisodes = false } }
-            do {
-                let saved = try await api.updatePrefs([key: value])
-                guard app.api === api, app.profile?.id == profileId else { return }
-                prefs = saved
-                if changesMissingEpisodes { app.showMissingEpisodes = saved.showMissingEpisodes }
-                ArcLogApp.info("preference changed: \(key)")
-            } catch let error as APIError where error.status == 401 {
-                app.tokenRefused()
-            } catch {
-                ArcLogApp.warn("saving the preference \(key) failed: \(type(of: error))")
-                prefs = before
-                problem = L("settings.not_saved")
-            }
-        }
-    }
-
-    private func load() async {
-        let (answer, failed) = await loadPage(app, "preferences") { try await $0.prefs() }
-        prefs = answer ?? prefs
-        problem = failed
+        .task { await model.load(app) }
+        .task { await model.followDetailedLogs() }
+        .onChange(of: model.prefs?.hideSpoilers) { _, on in if let on { app.hideSpoilers = on } }
     }
 }
 
