@@ -168,6 +168,8 @@ enum OfflineText {
 /// Download for a film's or episode's menu (and the film's page): Download, then Cancel Download
 /// while it's fetched, or Remove Download once it's on the device.
 struct DownloadAction: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Browse.self) private var browse
     @Environment(DownloadManager.self) private var downloads
     let item: Item
     var wide = false
@@ -185,12 +187,46 @@ struct DownloadAction: View {
                       held.phase == .available ? "checkmark.circle" : "xmark.circle")
             }
             .accessibilityIdentifier("details.download")
-        } else if downloads.usable, let file = Self.file(item) {
-            Button { downloads.start(item, file: file) } label: {
+        // Lists (a season's episodes, Home's rows) carry titles without their files: Download
+        // shows for those too, and reads the title's files when tapped.
+        } else if Self.offered(item, downloads) {
+            Button(action: start) {
                 label(L("downloads.download"), "arrow.down.circle")
             }
             .accessibilityIdentifier("details.download")
         }
+    }
+
+    private func start() { Self.begin(item, app: app, browse: browse, downloads: downloads) }
+
+    /// Starts downloading `item`, reading its files first when a list left them out.
+    static func begin(_ item: Item, app: AppModel, browse: Browse, downloads: DownloadManager) {
+        if let file = file(item) {
+            downloads.start(item, file: file)
+            browse.note(L("downloads.started", item.title))
+            return
+        }
+        guard let api = app.api else { return }
+        Task {
+            do {
+                let full = try await api.item(item.id)
+                guard let file = file(full) else {
+                    browse.note(L("downloads.failed_unsupported"))
+                    return
+                }
+                downloads.start(full, file: file)
+                browse.note(L("downloads.started", full.title))
+            } catch {
+                ArcLogApp.warn("download: the title's files couldn't be read (\(type(of: error)))")
+                browse.note(L("common.unreachable"))
+            }
+        }
+    }
+
+    /// Download is offered for it: the profile may download and it's a film or episode on disk.
+    static func offered(_ item: Item, _ downloads: DownloadManager) -> Bool {
+        guard downloads.usable, item.playable, item.available else { return false }
+        return item.files.isEmpty || file(item) != nil
     }
 
     @ViewBuilder private func label(_ text: String, _ icon: String) -> some View {
@@ -198,6 +234,51 @@ struct DownloadAction: View {
             Label(text, systemImage: icon).frame(maxWidth: .infinity)
         } else {
             Label(text, systemImage: icon)
+        }
+    }
+}
+
+/// An episode row's download mark, as Plex's: a download button, a ring filling while it's
+/// fetched, then a tick. Holding the row gives Cancel or Remove Download.
+struct DownloadMark: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Browse.self) private var browse
+    @Environment(DownloadManager.self) private var downloads
+    let item: Item
+
+    var body: some View {
+        if let held = downloads.title(for: item.id) {
+            Group {
+                switch held.phase {
+                case .available:
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(ArcColor.foreground)
+                case .failed:
+                    Image(systemName: "exclamationmark.circle").foregroundStyle(ArcColor.muted)
+                default:
+                    ZStack {
+                        Circle().stroke(ArcColor.surface3, lineWidth: 2.5)
+                        Circle().trim(from: 0, to: max(0.03, held.fraction))
+                            .stroke(ArcColor.foreground, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+                    .frame(width: 20, height: 20)
+                }
+            }
+            .font(.system(size: 22))
+            .frame(width: 44, height: 44)
+            .accessibilityElement()
+            .accessibilityLabel(Text(OfflineText.status(held)))
+        } else if DownloadAction.offered(item, downloads) {
+            Button { DownloadAction.begin(item, app: app, browse: browse, downloads: downloads) } label: {
+                Image(systemName: "arrow.down.circle")
+                    .font(.system(size: 22))
+                    .foregroundStyle(ArcColor.muted)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(L("downloads.download")))
+            .accessibilityIdentifier("episode.download")
         }
     }
 }
