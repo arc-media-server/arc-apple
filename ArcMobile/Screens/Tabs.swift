@@ -8,6 +8,7 @@ import SwiftUI
 /// apps. The player covers the whole screen.
 struct MobileTabs: View {
     @Environment(AppModel.self) private var app
+    @Environment(DownloadManager.self) private var downloads
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var browse = Browse()
@@ -35,6 +36,12 @@ struct MobileTabs: View {
             .defaultVisibility(.hidden, for: .sidebar)
             Tab(L("tab.watchlist"), systemImage: "bookmark", value: "watchlist") {
                 MobileStack(link: .constant(nil), settings: $settings) { MobileWatchlistScreen() }
+            }
+            // Only where the server lets this profile download, or it has downloads here.
+            if downloads.usable || !downloads.titles.isEmpty {
+                Tab(L("downloads.title"), systemImage: "arrow.down.circle", value: "downloads") {
+                    MobileStack(link: .constant(nil), settings: $settings) { MobileDownloadsScreen() }
+                }
             }
             Tab(L("tab.search"), systemImage: "magnifyingglass", value: "search", role: .search) {
                 MobileStack(link: .constant(nil), settings: $settings) { MobileSearchScreen() }
@@ -102,6 +109,12 @@ struct MobileTabs: View {
             }
         }
         .task(id: app.pendingLink) { await followLink() }
+        // This profile's downloads, and whether it may download.
+        .task(id: app.profile?.id) {
+            guard let api = app.api, let server = app.serverAddress, let profile = app.profile else { return }
+            downloads.signedOut = { [weak app] in app?.tokenRefused() }
+            await downloads.attach(api: api, server: server, profile: profile)
+        }
         .task(id: browse.changes) { await loadLibraries() }
         .onChange(of: browse.playing) { _, playing in if playing != nil { libraryMenu = false } }
         // From iPad's sidebar to an iPhone-width window (Split View): a library chosen in the

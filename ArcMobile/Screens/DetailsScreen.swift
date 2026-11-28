@@ -175,6 +175,10 @@ struct MobileDetailsScreen: View {
                         }
                         .arcGlassButton()
                     }
+                    // A film's Download beside Play, as Plex's; an episode's is in its menu.
+                    if shown.kind == "movie" {
+                        DownloadAction(item: shown, wide: true).arcGlassButton()
+                    }
                 }
                 .controlSize(.regular)
             }
