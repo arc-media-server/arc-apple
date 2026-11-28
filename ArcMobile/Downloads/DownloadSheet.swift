@@ -59,9 +59,6 @@ struct MobileDownloadSheet: View {
                     ForEach(seasons) { s in
                         seasonSection(s)
                     }
-                    if downloads.qualities.isEmpty {
-                        Section {} footer: { Text(L("downloads.sheet_footer")) }
-                    }
                 }
             }
             .listStyle(.insetGrouped)
@@ -109,8 +106,6 @@ struct MobileDownloadSheet: View {
                 }
                 Spacer(minLength: 0)
             }
-        } footer: {
-            if downloads.qualities.isEmpty { Text(L("downloads.sheet_footer")) }
         }
         .listRowBackground(ArcColor.surface2)
     }
@@ -118,6 +113,8 @@ struct MobileDownloadSheet: View {
     // MARK: Quality
 
     /// Original or a smaller copy, when the server converts downloads (Plex's Download Quality).
+    /// Original or a smaller copy, when the server converts downloads (Plex's Download Quality).
+    /// When it doesn't, the row still shows Original and says why there's nothing smaller.
     @ViewBuilder private var qualitySection: some View {
         if !downloads.qualities.isEmpty {
             Section {
@@ -132,6 +129,14 @@ struct MobileDownloadSheet: View {
                 .accessibilityIdentifier("download-sheet.quality")
             } footer: {
                 Text(quality == nil ? L("downloads.quality_original_footer") : L("downloads.quality_converted_footer"))
+            }
+            .listRowBackground(ArcColor.surface2)
+        } else {
+            Section {
+                LabeledContent(L("downloads.quality"), value: qualityLabel(nil))
+                    .accessibilityIdentifier("download-sheet.quality")
+            } footer: {
+                Text(downloads.smaller == .unavailable ? L("downloads.quality_only_unavailable") : L("downloads.quality_only_unsupported"))
             }
             .listRowBackground(ArcColor.surface2)
         }
@@ -277,10 +282,12 @@ struct MobileDownloadSheet: View {
 
     private func load() async {
         guard let api = app.api else { return }
-        quality = downloads.preferredQuality
         loading = true
         failed = false
         defer { loading = false }
+        // What the server offers now (it may have been updated since the profile was chosen).
+        await downloads.refreshCapabilities()
+        quality = downloads.preferredQuality
         do {
             guard isShow else {
                 let item = request.item.files.isEmpty ? try await api.item(request.item.id) : request.item

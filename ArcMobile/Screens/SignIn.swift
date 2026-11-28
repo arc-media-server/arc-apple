@@ -282,55 +282,62 @@ struct MobileProfilesScreen: View {
     @State private var pinFor: Profile?
 
     var body: some View {
-        AuthPage {
-            Text(L("profiles.title")).font(.title2.weight(.bold)).padding(.top, 32)
-            if let name = app.serverName { Text(name).foregroundStyle(ArcColor.muted).padding(.top, 4) }
-            if loading {
-                ProgressView().frame(maxWidth: .infinity).padding(.top, 48)
-            } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96, maximum: 140), spacing: 20)], spacing: 24) {
-                    ForEach(profiles) { profile in
-                        Button { choose(profile) } label: {
-                            VStack(spacing: 10) {
-                                Avatar(profile: profile, size: 88)
-                                    .overlay(alignment: .bottomTrailing) {
-                                        if profile.hasPin {
-                                            Image(systemName: "lock.fill")
-                                                .font(.system(size: 12, weight: .semibold))
-                                                .foregroundStyle(ArcColor.muted)
-                                                .frame(width: 28, height: 28)
-                                                .background(Circle().fill(ArcColor.surface3))
-                                                .padding(3)
-                                                .background(Circle().fill(ArcColor.background))
-                                        }
-                                    }
-                                Text(profile.name).font(.subheadline.weight(.semibold)).foregroundStyle(ArcColor.foreground).lineLimit(1)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text(profile.hasPin ? "\(profile.name), \(L("profiles.locked"))" : profile.name))
+        // Centred, as the Apple TV's and the web's Who's watching: the logo, the question, the
+        // household's pictures in rows, and Sign Out quietly at the foot.
+        GeometryReader { geo in
+            let wide = geo.size.width > 600
+            ScrollView {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 32)
+                    ArcWordmark(height: wide ? 48 : 40)
+                    Text(L("profiles.title"))
+                        .font((wide ? Font.largeTitle : .title).weight(.bold))
+                        .padding(.top, wide ? 36 : 28)
+                    if let name = app.serverName, !name.isEmpty {
+                        Text(name).font(.subheadline).foregroundStyle(ArcColor.muted).padding(.top, 6)
                     }
+                    Group {
+                        if loading {
+                            ProgressView().frame(height: 140)
+                        } else {
+                            grid(wide: wide)
+                        }
+                    }
+                    .padding(.top, wide ? 48 : 36)
+                    if let problem {
+                        Text(problem).font(.footnote).foregroundStyle(ArcColor.error).padding(.top, 24)
+                    }
+                    // No connection: the last profile used here (one without a PIN) can still
+                    // watch what it downloaded.
+                    if problem != nil, let saved = downloads.offlineProfile, saved.server == app.serverAddress {
+                        Button {
+                            downloads.attachOffline(server: saved.server, profileId: saved.profileId)
+                            offline = true
+                        } label: {
+                            Label(L("downloads.watch_offline"), systemImage: "arrow.down.circle")
+                        }
+                        .arcGlassButton(prominent: true)
+                        .accessibilityIdentifier("profiles.offline")
+                        .padding(.top, 24)
+                    }
+                    Spacer(minLength: 40)
+                    Button { Task { await app.signOut() } } label: {
+                        Text(L("profiles.sign_out"))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(ArcColor.muted)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.bottom, 12)
                 }
-                .padding(.top, 32)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height)
             }
-            if let problem { Text(problem).font(.footnote).foregroundStyle(ArcColor.error).padding(.top, 24) }
-            // No connection: the last profile used here (one without a PIN) can still watch
-            // what it downloaded.
-            if problem != nil, let saved = downloads.offlineProfile, saved.server == app.serverAddress {
-                Button {
-                    downloads.attachOffline(server: saved.server, profileId: saved.profileId)
-                    offline = true
-                } label: {
-                    Label(L("downloads.watch_offline"), systemImage: "arrow.down.circle")
-                }
-                .arcGlassButton(prominent: true)
-                .accessibilityIdentifier("profiles.offline")
-                .padding(.top, 24)
-            }
-            Button(L("profiles.sign_out")) { Task { await app.signOut() } }
-                .arcGlassButton()
-                .padding(.top, 40)
         }
+        .background(AuthGlow(radius: 520))
         .sheet(item: $pinFor) { profile in
             MobilePinSheet(profile: profile) { pin in await submit(profile, pin: pin) }
                 .presentationDetents([.medium, .large])
@@ -342,6 +349,49 @@ struct MobileProfilesScreen: View {
             }
             .environment(downloads)
         }
+    }
+
+    /// The profiles in centred rows: two to a row on an iPhone (three, smaller, for a big
+    /// household), up to five on an iPad, the last row centred under the others.
+    private func grid(wide: Bool) -> some View {
+        let perRow = wide ? min(5, max(1, profiles.count)) : (profiles.count > 4 ? 3 : 2)
+        let size: CGFloat = wide ? 136 : (profiles.count > 4 ? 92 : 118)
+        let rows = stride(from: 0, to: profiles.count, by: perRow).map { Array(profiles[$0..<min($0 + perRow, profiles.count)]) }
+        return VStack(spacing: wide ? 36 : 28) {
+            ForEach(rows.indices, id: \.self) { r in
+                HStack(alignment: .top, spacing: wide ? 40 : 28) {
+                    ForEach(rows[r]) { profile in tile(profile, size: size) }
+                }
+            }
+        }
+    }
+
+    private func tile(_ profile: Profile, size: CGFloat) -> some View {
+        Button { choose(profile) } label: {
+            VStack(spacing: 12) {
+                Avatar(profile: profile, size: size)
+                    .shadow(color: .black.opacity(0.35), radius: 14, y: 8)
+                    .overlay(alignment: .bottomTrailing) {
+                        if profile.hasPin {
+                            Image(systemName: "lock.fill")
+                                .font(.system(size: size * 0.12, weight: .semibold))
+                                .foregroundStyle(ArcColor.foreground)
+                                .frame(width: size * 0.3, height: size * 0.3)
+                                .background(Circle().fill(ArcColor.surface3))
+                                .padding(3)
+                                .background(Circle().fill(ArcColor.background))
+                        }
+                    }
+                Text(profile.name)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(ArcColor.foreground)
+                    .lineLimit(1)
+                    .frame(maxWidth: size + 16)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ProfileTileStyle())
+        .accessibilityLabel(Text(profile.hasPin ? "\(profile.name), \(L("profiles.locked"))" : profile.name))
     }
 
     private func load() async {
@@ -478,5 +528,15 @@ struct MobilePinSheet: View {
                 try? await Task.sleep(for: .milliseconds(60))
             }
         }
+    }
+}
+
+/// A profile's picture sinks a little while it's held, as Apple's own pickers do.
+private struct ProfileTileStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }

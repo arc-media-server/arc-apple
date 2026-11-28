@@ -485,13 +485,14 @@
 "downloads.season_with_held" = "%1$@ · %2$d downloaded";
 "downloads.watched" = "Watched";
 "downloads.load_failed" = "Couldn't read what's available to download.";
-"downloads.sheet_footer" = "Downloads are the original files, kept on this device for this profile. They download one at a time.";
 "downloads.quality" = "Quality";
 "downloads.quality_original" = "Original";
 "downloads.quality_original_size" = "Original · %@";
 "downloads.quality_preset_size" = "%1$@ · About %2$@";
 "downloads.quality_original_footer" = "The original file, with all its audio tracks, subtitles and HDR. Downloads are kept on this device for this profile, one at a time.";
 "downloads.quality_converted_footer" = "A smaller copy the server makes first, which can take a while: one stereo audio track, no subtitles inside the file, and no HDR. Sizes are estimates.";
+"downloads.quality_only_unavailable" = "Only the original for now: Arc on the server can't find its video converter (FFmpeg), so it can't make smaller copies. The original keeps all its audio tracks, subtitles and HDR.";
+"downloads.quality_only_unsupported" = "Only the original: this server doesn't make smaller copies. Updating Arc on the server adds 1080p, 720p and 480p.";
 "downloads.converting" = "Converting to %@…";
 "downloads.converting_percent" = "Converting to %1$@ · %2$d%%";
 "downloads.done_quality" = "Downloaded · %1$@ · %2$@";
