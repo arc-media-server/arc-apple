@@ -27,8 +27,12 @@ final class MobileWalkThrough: XCTestCase {
         shot("m03-profiles")
 
         // The first profile (no PIN), then Home with its pictures loaded.
+        // Tapped again if the first tap came too early to count (the rest of the walk needs Home).
         tap(app.buttons["Jordan"])
-        pause(6)
+        for _ in 0..<2 where !app.tabBars.buttons["Home"].waitForExistence(timeout: 5) {
+            if app.buttons["Jordan"].exists { press(app.buttons["Jordan"]) }
+        }
+        pause(4)
         shot("m04-home")
         app.swipeUp()
         pause(2)
