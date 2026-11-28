@@ -46,7 +46,14 @@ the iPhone and iPad app now shares that code instead of having its own copies.
 ## Checks
 
 - `swift test --package-path ArcKit`: 97 tests, 1 skipped, 0 failures.
-- The macOS build and the iPhone simulator walk-through: this PR's `[build]` run.
+- Run 46175904983:
+  - both apps built;
+  - the iPhone walk passed with all 22 screenshots;
+  - the Apple TV walk took the same screenshots as before (its player included) and stopped at
+    its Search keyboard step, as it did before this change.
+- In the iPhone walk, the player's first screenshot (3 seconds after Play) shows its controls over
+  a black picture; the film is playing a second later. The player now asks for pre-rolls before the
+  film starts, which takes a moment, as on the Apple TV. The stand-in has none, so the film follows.
 - The stand-in Arc in the walk-through has no pre-roll videos, and the simulator walk can't hold a
   drag on the timeline while it takes a screenshot. So neither the pre-roll screen nor the
   thumbnail is in the screenshots, and theme music can't be heard in them.
