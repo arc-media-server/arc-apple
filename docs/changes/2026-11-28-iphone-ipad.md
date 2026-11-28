@@ -21,7 +21,8 @@ catalogue with the Apple TV app; only the screens are its own.
 - **Cards:** artwork with progress, the white count badge or watched tick, the name and its line
   under it (the TV's words, `S1 · E4`). A tap opens the title (or plays an episode part-way
   through); touching and holding gives the title's actions (the TV's `TitleActions`).
-- **Title page:** the backdrop fading into the title's colours, the logo, the details line, Play
+- **Title page:** the backdrop fading into the title's colours (over a blurred copy that carries on
+  behind Play and fades out gently, so the picture doesn't end on a line; owner, 28 November), the logo, the details line, Play
   (Resume / Play S1 · E4), Play from Beginning and Shuffle, the actions under ⋯, the overview
   (tap for all of it), a show's season menu and episodes (still, progress, `S1 · E4 · Title`,
   length, overview; dimmed with the release day when not out), the season's ⋯ (mark watched,

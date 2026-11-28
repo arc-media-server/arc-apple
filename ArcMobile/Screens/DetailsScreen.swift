@@ -90,9 +90,26 @@ struct MobileDetailsScreen: View {
                 .aspectRatio(wide ? 21.0 / 9.0 : 4.0 / 3.0, contentMode: .fit)
                 .overlay { ArtworkImage(path: backdropPath, placeholder: .clear) }
                 .clipped()
-                // The artwork fades into the page's colours at the bottom.
-                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.55),
+                // The artwork fades into the page's colours at the bottom...
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.5),
+                                             .init(color: .black.opacity(0.45), location: 0.8),
                                              .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+                // ...over a soft, blurred copy that carries on down behind the buttons and fades
+                // out gently, so the picture doesn't end on a line.
+                .background(alignment: .top) {
+                    GeometryReader { g in
+                        ArtworkImage(path: backdropPath, placeholder: .clear)
+                            .frame(width: g.size.width, height: g.size.height * 1.7)
+                            .clipped()
+                            .blur(radius: 40, opaque: false)
+                            .opacity(0.7)
+                            .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.45),
+                                                         .init(color: .black.opacity(0.35), location: 0.75),
+                                                         .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
             VStack(alignment: .leading, spacing: 8) {
                 TitleLogo(path: shown.isEpisode ? shown.images?.seriesLogo : shown.images?.logo,
                           title: shown.isEpisode ? shown.seriesTitle ?? shown.title : shown.title,
