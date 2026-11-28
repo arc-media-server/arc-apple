@@ -101,6 +101,21 @@ final class WatchTogetherTests: XCTestCase {
         XCTAssertEqual(WatchSync.expectedPosition(room, serverNowMs: 500), 5000, "never behind the last report")
     }
 
+    func testTheLobbyLastsUntilSomeonePlays() throws {
+        func room(_ swap: String = "") throws -> WatchRoom {
+            let json = swap.isEmpty ? roomJSON : roomJSON.replacingOccurrences(of: #""state":"paused","position_ms":0"#, with: swap)
+            return try ArcJSON.decoder.decode(WatchRoom.self, from: Data(json.utf8))
+        }
+        // A room made from a resume point: paused at 42 minutes, nobody has played it.
+        XCTAssertFalse(try room(#""state":"paused","position_ms":2520000,"started":false"#).hasStarted)
+        XCTAssertTrue(try room(#""state":"paused","position_ms":2520000,"started":true"#).hasStarted, "played, then paused")
+        XCTAssertTrue(try room(#""state":"playing","position_ms":2520000,"started":true"#).hasStarted)
+        // An older server without `started`: inferred from where the room is.
+        XCTAssertFalse(try room().hasStarted)
+        XCTAssertTrue(try room(#""state":"paused","position_ms":5000"#).hasStarted)
+        XCTAssertTrue(try room(#""state":"waiting","position_ms":0"#).hasStarted)
+    }
+
     func testDriftCorrection() {
         XCTAssertEqual(WatchSync.correction(localMs: 10_300, expectedMs: 10_000), WatchSync.Correction.none)
         XCTAssertEqual(WatchSync.correction(localMs: 12_000, expectedMs: 10_000), .rate(0.97))

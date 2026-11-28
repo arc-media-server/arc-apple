@@ -41,6 +41,8 @@ public struct WatchRoom: Codable, Sendable, Equatable {
     @Default<Defaults.ZeroDouble> public var rate: Double
     @Default<Defaults.Zero64> public var serverTimeMs: Int64
     public var waitUntilMs: Int64?
+    /// Someone has pressed Play in this room (arc-media-server#487). Absent from older servers.
+    public var started: Bool?
     @Default<Defaults.Empty> public var hostId: String
     /// Who made the room (its host when present).
     public var hostName: String?
@@ -54,6 +56,11 @@ public struct WatchRoom: Codable, Sendable, Equatable {
     @Default<Defaults.List<WatchInvited>> public var invited: [WatchInvited]
 
     public var isHost: Bool { !selfId.isEmpty && selfId == hostId }
+
+    /// The lobby is over: someone has played the room. A room made from a resume point is paused
+    /// past 0 before anyone plays it, so the server's `started` is the answer. An older server
+    /// doesn't send it; there, a room that isn't paused or has moved from 0 counts as started.
+    public var hasStarted: Bool { started ?? (state != "paused" || positionMs > 0) }
 
     /// The host's name: from the people here, else who made the room.
     public var hostDisplayName: String {
