@@ -24,6 +24,8 @@ struct MobileDetailsScreen: View {
     @State private var problem: String?
     @State private var wash: [Color]?
     @State private var overviewOpen = false
+    /// The trailer or extra playing, over the page.
+    @State private var extra: Extra?
     /// The title's theme tune, played once per visit (not again on coming back from the player).
     @State private var theme = ThemeMusic()
     @State private var themePlayed = false
@@ -54,6 +56,7 @@ struct MobileDetailsScreen: View {
                 .frame(maxWidth: wide ? 720 : .infinity, alignment: .leading)
                 if shown.isSeries && !seasons.isEmpty { episodes.padding(.top, 28) }
                 cast.padding(.top, 28)
+                if !shown.extras.isEmpty { extras.padding(.top, 28) }
                 if !similar.isEmpty {
                     MobileRow(title: L("details.more_like_this"), cards: similar.map { MediaCard(item: $0) }, style: .poster)
                         .padding(.top, 28)
@@ -88,6 +91,8 @@ struct MobileDetailsScreen: View {
         .task(id: item?.id) { await startTheme() }
         .onDisappear { theme.stop() }
         .onChange(of: browse.playing) { _, now in if now != nil { theme.stop() } }
+        .onChange(of: extra?.id) { _, now in if now != nil { theme.stop() } }
+        .fullScreenCover(item: $extra) { MobileExtraPlayer(extra: $0) }
     }
 
     // MARK: The top
@@ -253,6 +258,40 @@ struct MobileDetailsScreen: View {
                 .contentMargins(.horizontal, Metrics.margin(wide), for: .scrollContent)
                 .scrollIndicators(.hidden)
             }
+        }
+    }
+
+    /// Trailers and other extras, as Plex's page and the Apple TV's have them: a wide picture with
+    /// a play mark, the name, and what it is and how long. Each plays in a simple player.
+    private var extras: some View {
+        let width: CGFloat = wide ? 300 : 240
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(L("details.extras")).font(.title3.weight(.bold)).padding(.horizontal, Metrics.margin(wide))
+            ScrollView(.horizontal) {
+                LazyHStack(alignment: .top, spacing: 14) {
+                    ForEach(shown.extras) { e in
+                        Button { extra = e } label: {
+                            VStack(alignment: .leading, spacing: 6) {
+                                ZStack {
+                                    ArtworkImage(path: backdropPath)
+                                    Image(systemName: "play.circle.fill")
+                                        .font(.system(size: 40))
+                                        .foregroundStyle(ArcColor.foreground.opacity(0.9))
+                                }
+                                .frame(width: width, height: width * 9 / 16)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                Text(e.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Text(extraLabel(e)).font(.caption).foregroundStyle(ArcColor.muted)
+                            }
+                            .frame(width: width, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("details.extra")
+                    }
+                }
+            }
+            .contentMargins(.horizontal, Metrics.margin(wide), for: .scrollContent)
+            .scrollIndicators(.hidden)
         }
     }
 

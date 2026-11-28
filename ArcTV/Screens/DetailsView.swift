@@ -231,21 +231,12 @@ struct DetailsView: View {
                     .focused($focused, equals: "extra|" + e.id)
                     Group {
                         Text(e.title).font(.caption.weight(.semibold)).lineLimit(1).frame(width: 384, alignment: .leading)
-                        Text(extraKind(e)).font(.caption2).foregroundStyle(ArcColor.muted)
+                        Text(extraLabel(e)).font(.caption2).foregroundStyle(ArcColor.muted)
                     }
                     .belowLiftedCard(focused == "extra|" + e.id)
                 }
             }
         }
-    }
-
-    private func extraKind(_ e: Extra) -> String {
-        var parts = [L("extra." + (["trailer", "featurette", "behindthescenes", "deleted", "interview", "scene", "short"].contains(e.kind) ? e.kind : "other"))]
-        if e.durationMs > 0 {
-            let s = Int(e.durationMs / 1000)
-            parts.append(String(format: "%d:%02d", s / 60, s % 60))
-        }
-        return parts.joined(separator: " · ")
     }
 
     /// The title hero: logo, the rating boxed with the genres, the overview, the year, length
