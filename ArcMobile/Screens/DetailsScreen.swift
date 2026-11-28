@@ -8,6 +8,7 @@ import SwiftUI
 struct MobileDetailsScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Browse.self) private var browse
+    @Environment(DownloadManager.self) private var downloads
     @Environment(\.openRoute) private var openRoute
     @Environment(\.horizontalSizeClass) private var sizeClass
     let itemId: String
@@ -175,9 +176,15 @@ struct MobileDetailsScreen: View {
                         }
                         .arcGlassButton()
                     }
-                    // A film's Download beside Play, as Plex's; an episode's is in its menu.
+                    // Download beside Play, as Plex's: a film's, or a show's (its Download screen).
                     if shown.kind == "movie" {
                         DownloadAction(item: shown, wide: true).arcGlassButton()
+                    } else if shown.isSeries && downloads.usable {
+                        Button { browse.downloading = DownloadRequest(show: shown) } label: {
+                            Label(L("downloads.download"), systemImage: "arrow.down.circle").frame(maxWidth: .infinity)
+                        }
+                        .arcGlassButton()
+                        .accessibilityIdentifier("details.download_show")
                     }
                 }
                 .controlSize(.regular)
@@ -219,6 +226,11 @@ struct MobileDetailsScreen: View {
                         }
                         if browse.queuesUsable && shuffleCandidates(s).count > 1 {
                             Button { shuffle(s) } label: { Label(L("actions.shuffle_season"), systemImage: "shuffle") }
+                        }
+                        if downloads.usable && !s.isUnplaced {
+                            Button { browse.downloading = DownloadRequest(show: shown, season: s.seasonNumber) } label: {
+                                Label(L("downloads.season"), systemImage: "arrow.down.circle")
+                            }
                         }
                     } label: {
                         Image(systemName: "ellipsis").frame(width: 32, height: 32)

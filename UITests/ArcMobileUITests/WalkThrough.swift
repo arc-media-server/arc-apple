@@ -60,6 +60,16 @@ final class MobileWalkThrough: XCTestCase {
             press(show)
             pause(4)
             shot("m07-show-page")
+            // The show's Download screen: its seasons with the unwatched episodes chosen.
+            let downloadShow = app.buttons["details.download_show"]
+            if downloadShow.waitForExistence(timeout: 3) {
+                press(downloadShow)
+                pause(3)
+                shot("m07a-download-show")
+                let cancel = app.navigationBars.buttons["Cancel"]
+                if cancel.exists { press(cancel) }
+                pause(1)
+            }
             app.swipeUp()
             pause(2)
             shot("m08-show-episodes")
@@ -95,12 +105,17 @@ final class MobileWalkThrough: XCTestCase {
             app.swipeDown()
             app.swipeDown()
             pause(1)
-            // Download beside Play: the stand-in's clip downloads in a moment.
+            // Download beside Play opens the Download screen; its Download starts it, and the
+            // stand-in's clip downloads in a moment.
             let download = app.buttons["details.download"]
             if download.waitForExistence(timeout: 3) {
                 press(download)
                 pause(2)
-                shot("m10c-film-downloading")
+                shot("m10c-film-download-sheet")
+                let start = app.buttons["download-sheet.start"]
+                if start.waitForExistence(timeout: 3) { press(start) }
+                pause(2)
+                shot("m10d-film-downloading")
             }
             let play = app.buttons["details.play"]
             if play.waitForExistence(timeout: 3) {

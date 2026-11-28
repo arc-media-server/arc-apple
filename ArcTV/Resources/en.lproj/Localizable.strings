@@ -454,7 +454,7 @@
 "downloads.cancel" = "Cancel Download";
 "downloads.remove" = "Remove Download";
 "downloads.empty_title" = "No Downloads";
-"downloads.empty_body" = "Download films and episodes from their menu or page to watch them without a connection.";
+"downloads.empty_body" = "Download films, episodes, seasons or whole shows from their page or menu to watch them without a connection.";
 "downloads.footer" = "Downloads are the original files, kept on this device for this profile. Where you stop watching a download is remembered on this device only.";
 "downloads.preparing" = "Preparing…";
 "downloads.waiting" = "Waiting";
@@ -473,3 +473,16 @@
 "downloads.delete_body" = "“%@” will be removed from this device. It stays on the server.";
 "downloads.watch_offline" = "Watch Downloads";
 "downloads.started" = "Downloading “%@”";
+"downloads.started_count" = "Downloading %d episodes";
+"downloads.started_some" = "Downloading %1$d of %2$d episodes. The rest can't be downloaded.";
+"downloads.failed_none" = "These episodes can't be downloaded.";
+"downloads.season" = "Download Season…";
+"downloads.download_count" = "Download (%d)";
+"downloads.choose_all" = "All";
+"downloads.choose_unwatched" = "Unwatched";
+"downloads.choose_none" = "None";
+"downloads.season_chosen" = "%1$d of %2$d chosen";
+"downloads.season_with_held" = "%1$@ · %2$d downloaded";
+"downloads.watched" = "Watched";
+"downloads.load_failed" = "Couldn't read what's available to download.";
+"downloads.sheet_footer" = "Downloads are the original files, kept on this device for this profile. They download one at a time.";
