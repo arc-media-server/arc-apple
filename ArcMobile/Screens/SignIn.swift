@@ -273,6 +273,9 @@ struct MobileSignInScreen: View {
 /// profile with a PIN asks for it with the number keypad.
 struct MobileProfilesScreen: View {
     @Environment(AppModel.self) private var app
+    @Environment(DownloadManager.self) private var downloads
+    /// Watching downloads while the server can't be reached.
+    @State private var offline = false
     @State private var profiles: [Profile] = []
     @State private var loading = true
     @State private var problem: String?
@@ -311,6 +314,19 @@ struct MobileProfilesScreen: View {
                 .padding(.top, 32)
             }
             if let problem { Text(problem).font(.footnote).foregroundStyle(ArcColor.error).padding(.top, 24) }
+            // No connection: the last profile used here (one without a PIN) can still watch
+            // what it downloaded.
+            if problem != nil, let saved = downloads.offlineProfile, saved.server == app.serverAddress {
+                Button {
+                    downloads.attachOffline(server: saved.server, profileId: saved.profileId)
+                    offline = true
+                } label: {
+                    Label(L("downloads.watch_offline"), systemImage: "arrow.down.circle")
+                }
+                .arcGlassButton(prominent: true)
+                .accessibilityIdentifier("profiles.offline")
+                .padding(.top, 24)
+            }
             Button(L("profiles.sign_out")) { Task { await app.signOut() } }
                 .arcGlassButton()
                 .padding(.top, 40)
@@ -320,6 +336,12 @@ struct MobileProfilesScreen: View {
                 .presentationDetents([.medium, .large])
         }
         .task { await load() }
+        .fullScreenCover(isPresented: $offline, onDismiss: { downloads.detach() }) {
+            NavigationStack {
+                MobileDownloadsScreen { offline = false }
+            }
+            .environment(downloads)
+        }
     }
 
     private func load() async {
