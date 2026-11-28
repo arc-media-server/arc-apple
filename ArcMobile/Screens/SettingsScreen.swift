@@ -238,8 +238,7 @@ struct MobilePlaylistSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .task { await model.load(app) }
-        .task { await model.followDetailedLogs() }
+        .task { await load() }
     }
 
     private func load() async {

@@ -30,8 +30,10 @@ An item on the iPhone and iPad list (arc-apple#2), now that Send logs (#36) is m
 ## Checks
 
 - `swift test --package-path ArcKit`: 98 tests, 1 skipped, 0 failures.
-- The macOS build and the iPhone walk-through: this branch's `[build]` run. The walk scrolls
-  Settings down to Send logs (m16a-settings-send-logs).
+- The macOS build: run 46184024962 failed to compile the iPhone app. The two lines that load
+  Settings had gone into the Add to Playlist sheet instead, which then lost its own loading. That
+  is fixed; the build hasn't been run again yet (the owner is running it once tonight's branches
+  are in). The walk scrolls Settings down to Send logs (m16a-settings-send-logs).
 - Sending logs to a real Arc from an iPhone hasn't been tried; the stand-in Arc has no log
   endpoint.
 
