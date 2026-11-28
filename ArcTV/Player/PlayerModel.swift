@@ -472,6 +472,17 @@ final class PlayerModel {
         engine is MPVEngine ? DeviceCaps.mpv() : DeviceCaps.apple()
     }
 
+    /// AirPlay sends video only from Apple's player: when mpv is playing, the same place with
+    /// Apple's player (once). Returns whether it switched.
+    @discardableResult
+    func useApplePlayer() -> Bool {
+        guard engine is MPVEngine, problem == nil else { return false }
+        log.info("AirPlay chosen: Apple's player takes over from mpv")
+        switchToApple()
+        load(at: positionMs)
+        return true
+    }
+
     private func switchToApple() {
         engine.onEvent = nil
         engine.stop()

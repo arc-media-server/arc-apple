@@ -435,3 +435,7 @@
 "mobile.done" = "Done";
 "mobile.about_name" = "Arc for iPhone and iPad";
 "mobile.licences_note" = "Arc for iPhone and iPad is free software. Its source, and the source of the open source code it is built with, is at github.com/arc-media-server.";
+"mobile.pip" = "Picture in Picture";
+"mobile.pip_playing" = "Playing in Picture in Picture";
+"mobile.airplay" = "AirPlay";
+"mobile.airplay_playing" = "Playing with AirPlay";

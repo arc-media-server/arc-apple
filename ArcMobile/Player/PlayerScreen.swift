@@ -29,6 +29,7 @@ struct MobilePlayerScreen: View {
     @State private var follow: Task<Void, Never>?
     @State private var roomSheet = false
     @State private var owner = UUID()
+    @State private var pip = PictureInPicture()
 
     private var together: WatchTogetherModel { browse.together }
     /// The room this player plays for (only a player opened by joining one).
@@ -43,6 +44,12 @@ struct MobilePlayerScreen: View {
                 MobileEngineSurface(engine: model.engine)
                     .id(ObjectIdentifier(model.engine))
                     .ignoresSafeArea()
+                    // Picture in Picture takes the engine's layer once it's on screen (and the new
+                    // one when Apple's player takes over).
+                    .onAppear { pip.attach(model.engine.pictureLayer) }
+                if pip.active || model.engine.playingElsewhere {
+                    elsewhere(airPlay: !pip.active)
+                }
                 if let caption = model.caption, model.subtitle?.image != true {
                     MobileSubtitleText(text: caption, style: model.prefs?.subtitleStyle, raised: controls)
                 }
@@ -79,6 +86,7 @@ struct MobilePlayerScreen: View {
         .onDisappear {
             hideTask?.cancel()
             follow?.cancel()
+            pip.detach()
             if together.reporterOwner == owner { together.reporter = nil }
             nowPlaying.stop()
             model?.close()
@@ -86,7 +94,18 @@ struct MobilePlayerScreen: View {
         }
         .modifier(MobilePlaybackChanges(playing: model?.playing ?? false, seekedAt: model?.seekedAt,
                                         durationMs: model?.durationMs ?? 0) { tellNowPlaying() })
-        .onChange(of: model?.playing ?? false) { _, playing in if playing { scheduleHide() } else { hideTask?.cancel() } }
+        .onChange(of: model?.playing ?? false) { _, playing in
+            if playing { scheduleHide() } else { hideTask?.cancel() }
+            pip.refresh()
+        }
+        .onChange(of: model?.seekedAt) { pip.refresh() }
+        // AirPlay chosen: only Apple's player sends the video, so it takes over from mpv.
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification).receive(on: RunLoop.main)) { _ in
+            let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+            if outputs.contains(where: { $0.portType == .airPlay }), model?.useApplePlayer() == true {
+                ArcLogApp.info("playing to AirPlay")
+            }
+        }
         .onChange(of: model?.ended ?? false) { _, ended in
             guard ended else { return }
             if let room {
@@ -126,6 +145,12 @@ struct MobilePlayerScreen: View {
                             engine: EngineChoice.make()) { app.tokenRefused() }
         model = m
         m.start()
+        pip.playback = .init(
+            playing: { m.playing },
+            positionMs: { m.positionMs },
+            durationMs: { m.durationMs },
+            setPlaying: { on in if m.playing != on { togglePlay() } },
+            skip: { seek(by: $0) })
         Task { await syncQueue(m) }
         nowPlaying.start(m.item, durationMs: m.durationMs, api: api, actions: .init(
             toggle: { togglePlay() },
@@ -202,6 +227,15 @@ struct MobilePlayerScreen: View {
                     .accessibilityLabel(Text(L("together.title")))
                     .accessibilityValue(Text(L("together.here", room.participants.count)))
                     .accessibilityIdentifier("player.together")
+            }
+            AirPlayButton()
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(.black.opacity(0.35)))
+                .accessibilityLabel(Text(L("mobile.airplay")))
+            if pip.possible {
+                Button { pip.start() } label: { roundIcon("pip.enter") }
+                    .accessibilityLabel(Text(L("mobile.pip")))
+                    .accessibilityIdentifier("player.pip")
             }
             tracksMenu(model)
             moreMenu(model)
@@ -307,6 +341,17 @@ struct MobilePlayerScreen: View {
             .font(.caption.monospacedDigit())
             .foregroundStyle(ArcColor.muted)
         }
+    }
+
+    /// Over the empty picture while it plays in the small window, or on an Apple TV.
+    private func elsewhere(airPlay: Bool) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: airPlay ? "airplayvideo" : "pip").font(.system(size: 44, weight: .light))
+            Text(L(airPlay ? "mobile.airplay_playing" : "mobile.pip_playing")).font(.subheadline)
+        }
+        .foregroundStyle(ArcColor.muted)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .allowsHitTesting(false)
     }
 
     private func roundIcon(_ name: String) -> some View {
