@@ -1,0 +1,351 @@
+Application, 0x108c32760, pid: 25625, label: 'Arc' <App element pid: 25625>
+  Window (Main), 0x108c3fb30, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4386343360.10>
+    Other, 0x108c3ea20, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4396721040.11>
+      Other, 0x108c349a0, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4396731760.12>
+        Other, 0x108c3ee40, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4396852320.13>
+          Other, 0x108c3f710, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4386471312.14>
+            Other, 0x108c32f70, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4396764032.15>
+            Other, 0x108c392d0, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4386555776.16>
+              Other, 0x108c369c0, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4386546352.29>
+                Other, 0x108c32b50, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4397017456.46>
+                  Other, 0x108c30590, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4395904720.47>
+                    Other, 0x108c3c9f0, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4729756000.425>
+                      Image, 0x108c3f260, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4729814320.336>
+                      ScrollView, 0x108c3f380, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4404808704.50>
+                        Other, 0x108c407e0, {{0.0, -2411.0}, {1840.0, 3506.0}} <AX element pid: 25625, elementOrHash.elementID: 4396055408.51>
+                          Other, 0x108c40900, {{0.0, -139.0}, {1920.0, 1138.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4397562544.53>
+                            StaticText, 0x108c40a20, {{160.0, -139.0}, {554.0, 58.0}}, label: 'Recently Added in Movies', Disabled <AX element pid: 25625, elementOrHash.elementID: 4387155616.337>
+                            ScrollView, 0x108c40b40, {{0.0, -65.0}, {1920.0, 473.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4405126144.338>
+                              Other, 0x108c40d70, {{80.0, -65.0}, {6652.0, 473.0}} <AX element pid: 25625, elementOrHash.elementID: 4396543568.339>
+                                Other, 0x108c40e90, {{160.0, -45.0}, {1868.0, 433.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4729101584.341>
+                                  Button, 0x108c40fb0, {{160.0, -45.0}, {236.0, 354.0}}, label: 'Up', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577129120.556>
+                                  StaticText, 0x108c410d0, {{160.0, 319.0}, {41.0, 37.0}}, label: 'Up', Disabled <AX element pid: 25625, elementOrHash.elementID: 4387233760.352>
+                                  StaticText, 0x108c411f0, {{160.0, 358.0}, {63.0, 30.0}}, label: '2009', Disabled <AX element pid: 25625, elementOrHash.elementID: 4387235488.353>
+                                  Button, 0x108c41310, {{432.0, -45.0}, {236.0, 354.0}}, label: 'Toy Story', Disabled <AX element pid: 25625, elementOrHash.elementID: 4397598272.557>
+                                  StaticText, 0x108c41430, {{432.0, 319.0}, {131.0, 37.0}}, label: 'Toy Story', Disabled <AX element pid: 25625, elementOrHash.elementID: 4387237584.355>
+                                  StaticText, 0x108c41550, {{432.0, 358.0}, {59.0, 30.0}}, label: '1995', Disabled <AX element pid: 25625, elementOrHash.elementID: 4387238256.356>
+                                  Button, 0x108c41670, {{704.0, -45.0}, {236.0, 354.0}}, label: 'Top Gun: Maverick', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577866688.558>
+                                  StaticText, 0x108c41790, {{704.0, 319.0}, {227.0, 37.0}}, label: 'Top Gun: Maverick', Disabled <AX element pid: 25625, elementOrHash.elementID: 4387240672.358>
+                                  StaticText, 0x108c418b0, {{704.0, 358.0}, {60.0, 30.0}}, label: '2022', Disabled <AX element pid: 25625, elementOrHash.elementID: 4387241344.359>
+                                  Button, 0x108c419d0, {{976.0, -45.0}, {236.0, 354.0}}, label: 'The Shawshank Redemption', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577080288.559>
+                                  StaticText, 0x108c41af0, {{976.0, 319.0}, {228.0, 37.0}}, label: 'The Shawshank Redemption', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729096224.361>
+                                  StaticText, 0x108c41c10, {{976.0, 358.0}, {60.0, 30.0}}, label: '1994', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729096896.362>
+                                  Button, 0x108c41d30, {{1248.0, -45.0}, {236.0, 354.0}}, label: 'The Matrix', Disabled <AX element pid: 25625, elementOrHash.elementID: 4397683184.560>
+                                  StaticText, 0x108c41e50, {{1248.0, 319.0}, {150.0, 37.0}}, label: 'The Matrix', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729099312.364>
+                                  StaticText, 0x108c41f70, {{1248.0, 358.0}, {60.0, 30.0}}, label: '1999', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729099984.365>
+                                  Button, 0x108c42090, {{1520.0, -45.0}, {236.0, 354.0}}, label: 'The Grand Budapest Hotel', Disabled <AX element pid: 25625, elementOrHash.elementID: 4397250192.561>
+                                  StaticText, 0x108c421b0, {{1520.0, 319.0}, {230.0, 37.0}}, label: 'The Grand Budapest Hotel', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729102688.367>
+                                  StaticText, 0x108c422d0, {{1520.0, 358.0}, {58.0, 30.0}}, label: '2014', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729103360.368>
+                                  Button, 0x108c423f0, {{1792.0, -45.0}, {236.0, 354.0}}, label: 'The Dark Knight', Disabled <AX element pid: 25625, elementOrHash.elementID: 4578076352.562>
+                                  StaticText, 0x108c42510, {{1792.0, 319.0}, {226.0, 37.0}}, label: 'The Dark Knight', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729106064.370>
+                                  StaticText, 0x108c42630, {{1792.0, 358.0}, {63.0, 30.0}}, label: '2008', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729106736.371>
+                            StaticText, 0x108c42750, {{160.0, 452.0}, {617.0, 58.0}}, label: 'Recently Added in TV Shows', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729511760.382>
+                            ScrollView, 0x108c42870, {{0.0, 526.0}, {1920.0, 473.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4406376960.383>
+                              Other, 0x108c42990, {{80.0, 526.0}, {1484.0, 473.0}} <AX element pid: 25625, elementOrHash.elementID: 4780926400.384>
+                                Other, 0x108c42ab0, {{160.0, 546.0}, {1324.0, 433.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4729905776.386>
+                                  Button, 0x108c42bd0, {{160.0, 546.0}, {236.0, 354.0}}, label: 'The Office', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396599504.563>
+                                    Image, 0x108c42cf0, {{160.0, 546.0}, {236.0, 354.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396509360.568>
+                                    StaticText, 0x108c42e10, {{160.0, 546.0}, {236.0, 354.0}}, label: '6', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577127936.569>
+                                  StaticText, 0x108c42f30, {{160.0, 910.0}, {148.0, 37.0}}, label: 'The Office', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729500880.389>
+                                  StaticText, 0x108c43050, {{160.0, 949.0}, {100.0, 30.0}}, label: 'Season 1', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729501696.390>
+                                  Button, 0x108c43170, {{432.0, 546.0}, {236.0, 354.0}}, label: 'Breaking Bad', Disabled <AX element pid: 25625, elementOrHash.elementID: 4781016448.564>
+                                    Image, 0x108c43290, {{432.0, 546.0}, {236.0, 354.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4395986128.570>
+                                    StaticText, 0x108c433b0, {{432.0, 546.0}, {236.0, 354.0}}, label: '7', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577412800.571>
+                                  StaticText, 0x108c434d0, {{432.0, 910.0}, {186.0, 37.0}}, label: 'Breaking Bad', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729508080.392>
+                                  StaticText, 0x108c435f0, {{432.0, 949.0}, {100.0, 30.0}}, label: 'Season 1', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729642720.393>
+                                  Button, 0x108c43710, {{704.0, 546.0}, {236.0, 354.0}}, label: 'The Last of Us', Disabled <AX element pid: 25625, elementOrHash.elementID: 4395896304.565>
+                                    Image, 0x108c43830, {{704.0, 546.0}, {236.0, 354.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396597856.572>
+                                    StaticText, 0x108c43950, {{704.0, 546.0}, {236.0, 354.0}}, label: '9', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577163168.573>
+                                  StaticText, 0x108c43a70, {{704.0, 910.0}, {201.0, 37.0}}, label: 'The Last of Us', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729644784.395>
+                                  StaticText, 0x108c43b90, {{704.0, 949.0}, {100.0, 30.0}}, label: 'Season 1', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729645600.396>
+                                  Button, 0x108c43cb0, {{976.0, 546.0}, {236.0, 354.0}}, label: 'Stranger Things', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396643904.566>
+                                    Image, 0x108c43dd0, {{976.0, 546.0}, {236.0, 354.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4780683104.574>
+                                    StaticText, 0x108c43ef0, {{976.0, 546.0}, {236.0, 354.0}}, label: '8', Disabled <AX element pid: 25625, elementOrHash.elementID: 4397686048.575>
+                                  StaticText, 0x108c44010, {{976.0, 910.0}, {225.0, 37.0}}, label: 'Stranger Things', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729647664.398>
+                                  StaticText, 0x108c44130, {{976.0, 949.0}, {100.0, 30.0}}, label: 'Season 1', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729895072.399>
+                                  Button, 0x108c44250, {{1248.0, 546.0}, {236.0, 354.0}}, label: 'Severance', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396589072.567>
+                                    Image, 0x108c44370, {{1248.0, 546.0}, {236.0, 354.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577406624.576>
+                                    StaticText, 0x108c44490, {{1248.0, 546.0}, {236.0, 354.0}}, label: '9', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577133216.577>
+                                  StaticText, 0x108c445b0, {{1248.0, 910.0}, {148.0, 37.0}}, label: 'Severance', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729897424.401>
+                                  StaticText, 0x108c446d0, {{1248.0, 949.0}, {100.0, 30.0}}, label: 'Season 1', Disabled <AX element pid: 25625, elementOrHash.elementID: 4729898240.402>
+            Other, 0x108c447f0, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4396538848.932>
+              Other, 0x108c44910, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4396507056.933>
+                Other, 0x108c44a30, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4780649824.934>
+                  Other, 0x108c44b50, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4780660768.935>
+                    Other, 0x108c44c70, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4729748464.936>
+                      ScrollView, 0x108c44d90, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4408403968.937>
+                        Other, 0x108c44eb0, {{0.0, -198.0}, {1840.0, 2342.0}} <AX element pid: 25625, elementOrHash.elementID: 4806584736.938>
+                          Other, 0x108c44fd0, {{0.0, -88.0}, {1920.0, 1663.0}} <AX element pid: 25625, elementOrHash.elementID: 4729481296.940>
+                            StaticText, 0x108c450f0, {{160.0, -88.0}, {411.0, 58.0}}, label: 'Continue Watching' <AX element pid: 25625, elementOrHash.elementID: 4729828512.947>
+                            ScrollView, 0x108c45210, {{0.0, -14.0}, {1920.0, 407.0}} <AX element pid: 25625, elementOrHash.elementID: 4408387584.948>
+                              Other, 0x108c45330, {{80.0, -14.0}, {1768.0, 407.0}} <AX element pid: 25625, elementOrHash.elementID: 4806511600.956>
+                                Other, 0x108c45450, {{160.0, 6.0}, {1608.0, 367.0}} <AX element pid: 25625, elementOrHash.elementID: 4386223216.965>
+                                  Button, 0x108c45570, {{160.0, 6.0}, {512.0, 288.0}}, label: 'Dune: Part Two' <AX element pid: 25625, elementOrHash.elementID: 4386400368.930>
+                                    Image, 0x108c45690, {{160.0, 6.0}, {512.0, 288.0}} <AX element pid: 25625, elementOrHash.elementID: 4729846688.1026>
+                                    Image, 0x108c457b0, {{180.0, 128.0}, {282.0, 44.0}} <AX element pid: 25625, elementOrHash.elementID: 4729847152.1027>
+                                    Image, 0x108c458d0, {{177.0, 260.0}, {18.0, 20.0}}, identifier: 'play.fill', label: 'Play' <AX element pid: 25625, elementOrHash.elementID: 4729522656.1028>
+                                    StaticText, 0x108c459f0, {{285.0, 256.0}, {60.0, 28.0}}, label: '139m' <AX element pid: 25625, elementOrHash.elementID: 4387220160.1029>
+                                  StaticText, 0x108c45b10, {{160.0, 304.0}, {211.0, 37.0}}, label: 'Dune: Part Two' <AX element pid: 25625, elementOrHash.elementID: 4730053328.977>
+                                  StaticText, 0x108c45c30, {{160.0, 343.0}, {61.0, 30.0}}, label: '2024' <AX element pid: 25625, elementOrHash.elementID: 4386230880.978>
+                                  Button, 0x108c45d50, {{708.0, 6.0}, {512.0, 288.0}}, label: 'Oppenheimer' <AX element pid: 25625, elementOrHash.elementID: 4386961248.979>
+                                    Image, 0x108c45e70, {{708.0, 6.0}, {512.0, 288.0}} <AX element pid: 25625, elementOrHash.elementID: 4729847616.1030>
+                                    Image, 0x108c45f90, {{728.0, 141.0}, {282.0, 18.0}} <AX element pid: 25625, elementOrHash.elementID: 4729848080.1031>
+                                    Image, 0x108c460b0, {{725.0, 260.0}, {18.0, 20.0}}, identifier: 'play.fill', label: 'Play' <AX element pid: 25625, elementOrHash.elementID: 4386960784.1032>
+                                    StaticText, 0x108c461d0, {{833.0, 256.0}, {60.0, 28.0}}, label: '153m' <AX element pid: 25625, elementOrHash.elementID: 4386914800.1033>
+                                  StaticText, 0x108c462f0, {{708.0, 304.0}, {193.0, 37.0}}, label: 'Oppenheimer' <AX element pid: 25625, elementOrHash.elementID: 4386916048.980>
+                                  StaticText, 0x108c46410, {{708.0, 343.0}, {61.0, 30.0}}, label: '2023' <AX element pid: 25625, elementOrHash.elementID: 4729129696.981>
+                                  Button, 0x108c46530, {{1256.0, 6.0}, {512.0, 288.0}}, label: 'Spider-Man: Into the Spider-Verse' <AX element pid: 25625, elementOrHash.elementID: 4729616288.982>
+                                    Image, 0x108c46650, {{1256.0, 6.0}, {512.0, 288.0}} <AX element pid: 25625, elementOrHash.elementID: 4729848544.1034>
+                                    Image, 0x108c46770, {{1282.0, 107.0}, {270.0, 86.0}} <AX element pid: 25625, elementOrHash.elementID: 4729849008.1035>
+                                    Image, 0x108c46890, {{1273.0, 260.0}, {18.0, 20.0}}, identifier: 'play.fill', label: 'Play' <AX element pid: 25625, elementOrHash.elementID: 4729614688.1036>
+                                    StaticText, 0x108c469b0, {{1381.0, 256.0}, {50.0, 28.0}}, label: '89m' <AX element pid: 25625, elementOrHash.elementID: 4729615504.1037>
+                                  StaticText, 0x108c46ad0, {{1256.0, 304.0}, {478.0, 37.0}}, label: 'Spider-Man: Into the Spider-Verse' <AX element pid: 25625, elementOrHash.elementID: 4729617760.983>
+                                  StaticText, 0x108c46bf0, {{1256.0, 343.0}, {58.0, 30.0}}, label: '2018' <AX element pid: 25625, elementOrHash.elementID: 4729606720.984>
+                              Other, 0x108c46d10, {{0.0, 0.0}, {0.0, 0.0}}, label: '0 pages', value: 0% <AX element pid: 25625, elementOrHash.elementID: 4780680816.957>
+                                Other, 0x108c46e30, {{83.0, 387.0}, {1747.0, 3.0}} <AX element pid: 25625, elementOrHash.elementID: 4780681312.966>
+                              Other, 0x104270c00, {{0.0, 0.0}, {0.0, 0.0}}, label: '0 pages', value: 0% <AX element pid: 25625, elementOrHash.elementID: 4780680816.957>
+                                Other, 0x10424ef30, {{83.0, 387.0}, {1747.0, 3.0}} <AX element pid: 25625, elementOrHash.elementID: 4780681312.966>
+                            StaticText, 0x1042d1310, {{160.0, 437.0}, {554.0, 58.0}}, label: 'Recently Added in Movies' <AX element pid: 25625, elementOrHash.elementID: 4806649552.949>
+                            ScrollView, 0x108b36dc0, {{0.0, 511.0}, {1920.0, 473.0}} <AX element pid: 25625, elementOrHash.elementID: 4406674432.950>
+                              Other, 0x108b23070, {{80.0, 511.0}, {6652.0, 473.0}} <AX element pid: 25625, elementOrHash.elementID: 4781407664.958>
+                                Other, 0x108b523c0, {{160.0, 531.0}, {1868.0, 455.0}} <AX element pid: 25625, elementOrHash.elementID: 4729759152.967>
+                                  Button, 0x108b24340, {{160.0, 531.0}, {236.0, 354.0}}, label: 'Up' <AX element pid: 25625, elementOrHash.elementID: 4396255488.985>
+                                  StaticText, 0x108b31a00, {{160.0, 895.0}, {41.0, 37.0}}, label: 'Up' <AX element pid: 25625, elementOrHash.elementID: 4781056784.986>
+                                  StaticText, 0x108b212f0, {{160.0, 934.0}, {63.0, 30.0}}, label: '2009' <AX element pid: 25625, elementOrHash.elementID: 4780568304.987>
+                                  Button, 0x108b53480, {{432.0, 531.0}, {236.0, 354.0}}, label: 'Toy Story', Focused <AX element pid: 25625, elementOrHash.elementID: 4396439552.931>
+                                  StaticText, 0x1042c56a0, {{432.0, 917.0}, {131.0, 37.0}}, label: 'Toy Story' <AX element pid: 25625, elementOrHash.elementID: 4729453728.988>
+                                  StaticText, 0x104246570, {{432.0, 956.0}, {59.0, 30.0}}, label: '1995' <AX element pid: 25625, elementOrHash.elementID: 4729455968.989>
+                                  Button, 0x1042c3de0, {{704.0, 531.0}, {236.0, 354.0}}, label: 'Top Gun: Maverick' <AX element pid: 25625, elementOrHash.elementID: 4780611088.990>
+                                  StaticText, 0x1042d8af0, {{704.0, 895.0}, {227.0, 37.0}}, label: 'Top Gun: Maverick' <AX element pid: 25625, elementOrHash.elementID: 4729637424.991>
+                                  StaticText, 0x1042c64c0, {{704.0, 934.0}, {60.0, 30.0}}, label: '2022' <AX element pid: 25625, elementOrHash.elementID: 4730119616.992>
+                                  Button, 0x1042ff270, {{976.0, 531.0}, {236.0, 354.0}}, label: 'The Shawshank Redemption' <AX element pid: 25625, elementOrHash.elementID: 4781192096.993>
+                                  StaticText, 0x1042c4200, {{976.0, 895.0}, {228.0, 37.0}}, label: 'The Shawshank Redemption' <AX element pid: 25625, elementOrHash.elementID: 4730067552.994>
+                                  StaticText, 0x1042d8f10, {{976.0, 934.0}, {60.0, 30.0}}, label: '1994' <AX element pid: 25625, elementOrHash.elementID: 4729480832.995>
+                                  Button, 0x1042c7780, {{1248.0, 531.0}, {236.0, 354.0}}, label: 'The Matrix' <AX element pid: 25625, elementOrHash.elementID: 4780767568.996>
+                                  StaticText, 0x1042c4620, {{1248.0, 895.0}, {150.0, 37.0}}, label: 'The Matrix' <AX element pid: 25625, elementOrHash.elementID: 4729457952.997>
+                                  StaticText, 0x1042c4a40, {{1248.0, 934.0}, {60.0, 30.0}}, label: '1999' <AX element pid: 25625, elementOrHash.elementID: 4729247360.998>
+                                  Button, 0x1042c5280, {{1520.0, 531.0}, {236.0, 354.0}}, label: 'The Grand Budapest Hotel' <AX element pid: 25625, elementOrHash.elementID: 4396017280.999>
+                                  StaticText, 0x1042c4e60, {{1520.0, 895.0}, {230.0, 37.0}}, label: 'The Grand Budapest Hotel' <AX element pid: 25625, elementOrHash.elementID: 4729446192.1000>
+                                  StaticText, 0x108b41030, {{1520.0, 934.0}, {58.0, 30.0}}, label: '2014' <AX element pid: 25625, elementOrHash.elementID: 4729446656.1001>
+                                  Button, 0x108b20640, {{1792.0, 531.0}, {236.0, 354.0}}, label: 'The Dark Knight' <AX element pid: 25625, elementOrHash.elementID: 4780666336.1002>
+                                  StaticText, 0x108b54be0, {{1792.0, 895.0}, {226.0, 37.0}}, label: 'The Dark Knight' <AX element pid: 25625, elementOrHash.elementID: 4729623728.1003>
+                                  StaticText, 0x108b54d00, {{1792.0, 934.0}, {63.0, 30.0}}, label: '2008' <AX element pid: 25625, elementOrHash.elementID: 4729624192.1004>
+                              Other, 0x108b54e20, {{0.0, 0.0}, {0.0, 0.0}}, label: '0 pages', value: 0% <AX element pid: 25625, elementOrHash.elementID: 4781004864.959>
+                                Other, 0x108b54f40, {{83.0, 978.0}, {494.0, 3.0}} <AX element pid: 25625, elementOrHash.elementID: 4781441392.968>
+                              Other, 0x108b55060, {{0.0, 0.0}, {0.0, 0.0}}, label: '0 pages', value: 0% <AX element pid: 25625, elementOrHash.elementID: 4781004864.959>
+                                Other, 0x108b55180, {{83.0, 978.0}, {494.0, 3.0}} <AX element pid: 25625, elementOrHash.elementID: 4781441392.968>
+                            StaticText, 0x108b552a0, {{160.0, 1028.0}, {543.0, 58.0}}, label: 'Because you watched Up' <AX element pid: 25625, elementOrHash.elementID: 4729219872.951>
+                            ScrollView, 0x108b553c0, {{0.0, 1102.0}, {1920.0, 473.0}} <AX element pid: 25625, elementOrHash.elementID: 4391761920.952>
+                              Other, 0x108b554e0, {{80.0, 1102.0}, {6652.0, 473.0}} <AX element pid: 25625, elementOrHash.elementID: 4577126272.960>
+                                Other, 0x108b55600, {{160.0, 1122.0}, {1868.0, 433.0}} <AX element pid: 25625, elementOrHash.elementID: 4730091136.969>
+                                  Button, 0x108b55720, {{160.0, 1122.0}, {236.0, 354.0}}, label: 'Arrival' <AX element pid: 25625, elementOrHash.elementID: 4806570480.1005>
+                                  StaticText, 0x108b55920, {{160.0, 1486.0}, {91.0, 37.0}}, label: 'Arrival' <AX element pid: 25625, elementOrHash.elementID: 4729221936.1006>
+                                  StaticText, 0x108b55a40, {{160.0, 1525.0}, {58.0, 30.0}}, label: '2016' <AX element pid: 25625, elementOrHash.elementID: 4729222400.1007>
+                                  Button, 0x108b55b60, {{432.0, 1122.0}, {236.0, 354.0}}, label: 'Back to the Future' <AX element pid: 25625, elementOrHash.elementID: 4806571408.1008>
+                                  StaticText, 0x108b55c80, {{432.0, 1486.0}, {230.0, 37.0}}, label: 'Back to the Future' <AX element pid: 25625, elementOrHash.elementID: 4729224000.1009>
+                                  StaticText, 0x108b55da0, {{432.0, 1525.0}, {59.0, 30.0}}, label: '1985' <AX element pid: 25625, elementOrHash.elementID: 4729541392.1010>
+                                  Button, 0x108b55ec0, {{704.0, 1122.0}, {236.0, 354.0}}, label: 'Blade Runner 2049' <AX element pid: 25625, elementOrHash.elementID: 4729809904.1011>
+                                  StaticText, 0x108b55fe0, {{704.0, 1486.0}, {233.0, 37.0}}, label: 'Blade Runner 2049' <AX element pid: 25625, elementOrHash.elementID: 4729533168.1012>
+                                  StaticText, 0x108b56100, {{704.0, 1525.0}, {57.0, 30.0}}, label: '2017' <AX element pid: 25625, elementOrHash.elementID: 4729533632.1013>
+                                  Button, 0x108b56220, {{976.0, 1122.0}, {236.0, 354.0}}, label: 'Dune' <AX element pid: 25625, elementOrHash.elementID: 4806457856.1014>
+                                  StaticText, 0x108b56340, {{976.0, 1486.0}, {75.0, 37.0}}, label: 'Dune' <AX element pid: 25625, elementOrHash.elementID: 4729535728.1015>
+                                  StaticText, 0x108b56460, {{976.0, 1525.0}, {57.0, 30.0}}, label: '2021' <AX element pid: 25625, elementOrHash.elementID: 4729536192.1016>
+                                  Button, 0x108b56580, {{1248.0, 1122.0}, {236.0, 354.0}}, label: 'Dune: Part Two' <AX element pid: 25625, elementOrHash.elementID: 4806459072.1017>
+                                  StaticText, 0x108b566a0, {{1248.0, 1486.0}, {211.0, 37.0}}, label: 'Dune: Part Two' <AX element pid: 25625, elementOrHash.elementID: 4729538896.1018>
+                                  StaticText, 0x108b567c0, {{1248.0, 1525.0}, {61.0, 30.0}}, label: '2024' <AX element pid: 25625, elementOrHash.elementID: 4729539360.1019>
+                                  Button, 0x108b568e0, {{1520.0, 1122.0}, {236.0, 354.0}}, label: 'Everything Everywhere All at Once' <AX element pid: 25625, elementOrHash.elementID: 4806569552.1020>
+                                  StaticText, 0x108b56a00, {{1520.0, 1486.0}, {229.0, 37.0}}, label: 'Everything Everywhere All at Once' <AX element pid: 25625, elementOrHash.elementID: 4730087040.1021>
+                                  StaticText, 0x108b56b20, {{1520.0, 1525.0}, {60.0, 30.0}}, label: '2022' <AX element pid: 25625, elementOrHash.elementID: 4730087504.1022>
+                                  Button, 0x108b56c40, {{1792.0, 1122.0}, {236.0, 354.0}}, label: 'Finding Nemo' <AX element pid: 25625, elementOrHash.elementID: 4729220656.1023>
+                                  StaticText, 0x108b56d60, {{1792.0, 1486.0}, {195.0, 37.0}}, label: 'Finding Nemo' <AX element pid: 25625, elementOrHash.elementID: 4730090208.1024>
+                                  StaticText, 0x108b56e80, {{1792.0, 1525.0}, {62.0, 30.0}}, label: '2003' <AX element pid: 25625, elementOrHash.elementID: 4730090672.1025>
+                              Other, 0x108b56fa0, {{0.0, 0.0}, {0.0, 0.0}}, label: '0 pages', value: 0% <AX element pid: 25625, elementOrHash.elementID: 4577335248.961>
+                                Other, 0x108b570c0, {{83.0, 1569.0}, {494.0, 3.0}} <AX element pid: 25625, elementOrHash.elementID: 4578009040.970>
+                              Other, 0x108b571e0, {{0.0, 0.0}, {0.0, 0.0}}, label: '0 pages', value: 0% <AX element pid: 25625, elementOrHash.elementID: 4577335248.961>
+                                Other, 0x108b57300, {{83.0, 1569.0}, {494.0, 3.0}} <AX element pid: 25625, elementOrHash.elementID: 4578009040.970>
+                        Other, 0x108b57420, {{0.0, 0.0}, {0.0, 0.0}}, label: '0 pages', value: 0% <AX element pid: 25625, elementOrHash.elementID: 4780715424.939>
+                          Other, 0x108b57540, {{1834.0, 164.0}, {3.0, 421.0}} <AX element pid: 25625, elementOrHash.elementID: 4781029520.941>
+                        Other, 0x108b57660, {{0.0, 0.0}, {0.0, 0.0}}, label: '0 pages', value: 0% <AX element pid: 25625, elementOrHash.elementID: 4780715424.939>
+                          Other, 0x108b57780, {{1834.0, 164.0}, {3.0, 421.0}} <AX element pid: 25625, elementOrHash.elementID: 4781029520.941>
+            Other, 0x108b578a0, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4386927168.421>
+              Other, 0x108b579c0, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4577888256.422>
+                Other, 0x108b57ae0, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4577066144.423>
+                  Other, 0x108b57c00, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 25625, elementOrHash.elementID: 4577508176.424>
+                    Other, 0x108b57d20, {{0.0, 0.0}, {1920.0, 1080.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4729895536.426>
+                      StaticText, 0x108b57e40, {{435.0, 414.0}, {51.0, 112.0}}, label: 'J', Disabled <AX element pid: 25625, elementOrHash.elementID: 4386376576.427>
+                      StaticText, 0x108b57f60, {{385.0, 624.0}, {151.0, 58.0}}, label: 'Jordan', Disabled <AX element pid: 25625, elementOrHash.elementID: 4730029920.428>
+                      StaticText, 0x108b58080, {{350.0, 706.0}, {221.0, 35.0}}, label: 'Arc Media Server', Disabled <AX element pid: 25625, elementOrHash.elementID: 4730021984.429>
+                      Table, 0x108b581a0, {{900.0, 110.0}, {860.0, 860.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4390273536.430>
+                        Other, 0x108b582c0, {{900.0, 7.0}, {860.0, 46.0}} <AX element pid: 25625, elementOrHash.elementID: 105553151903776.431>
+                          Other, 0x108b583e0, {{900.0, 7.0}, {860.0, 46.0}} <AX element pid: 25625, elementOrHash.elementID: 105553151902176.450>
+                        Cell, 0x108b58500, {{900.0, -492.0}, {860.0, 79.0}}, label: 'Auto-Play Next Episode, On' <AX element pid: 25625, elementOrHash.elementID: 105553152144112.432>
+                          Other, 0x108b58620, {{900.0, -510.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152512784.942>
+                            Other, 0x108b58740, {{900.0, -510.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4396636608.894>
+                              Switch, 0x108b58860, {{920.0, -488.0}, {820.0, 35.0}}, label: 'Auto-Play Next Episode, On', value: 1, Disabled <AX element pid: 25625, elementOrHash.elementID: 4780727312.901>
+                                StaticText, 0x108b58980, {{920.0, -488.0}, {305.0, 35.0}}, label: 'Auto-Play Next Episode', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396480816.904>
+                                StaticText, 0x108b58aa0, {{920.0, -488.0}, {820.0, 35.0}}, label: 'Auto-Play Next Episode, On', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780726848.905>
+                          Other, 0x108b58bc0, {{900.0, -510.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4390496256.510>
+                            Other, 0x108b58ce0, {{900.0, -510.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4396636608.894>
+                              Switch, 0x108b58e00, {{920.0, -488.0}, {820.0, 35.0}}, label: 'Auto-Play Next Episode, On', value: 1, Disabled <AX element pid: 25625, elementOrHash.elementID: 4780727312.901>
+                                StaticText, 0x108b58f20, {{920.0, -488.0}, {305.0, 35.0}}, label: 'Auto-Play Next Episode', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396480816.904>
+                                StaticText, 0x108b59040, {{920.0, -488.0}, {820.0, 35.0}}, label: 'Auto-Play Next Episode, On', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780726848.905>
+                        Cell, 0x108b59160, {{900.0, -399.0}, {860.0, 79.0}}, label: 'Skip Intros Automatically, Off' <AX element pid: 25625, elementOrHash.elementID: 105553152140672.433>
+                          Other, 0x108b59280, {{900.0, -417.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152339120.943>
+                            Other, 0x108b593a0, {{900.0, -417.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4395956176.871>
+                              Switch, 0x108b594c0, {{920.0, -395.0}, {820.0, 35.0}}, label: 'Skip Intros Automatically, Off', value: 0, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396083904.875>
+                                StaticText, 0x108b595e0, {{920.0, -395.0}, {319.0, 35.0}}, label: 'Skip Intros Automatically', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396519152.880>
+                                StaticText, 0x108b59700, {{920.0, -395.0}, {820.0, 35.0}}, label: 'Skip Intros Automatically, Off', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396212048.881>
+                          Other, 0x108b59820, {{900.0, -417.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4416005632.508>
+                            Other, 0x108b59940, {{900.0, -417.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4395956176.871>
+                              Switch, 0x108b59a60, {{920.0, -395.0}, {820.0, 35.0}}, label: 'Skip Intros Automatically, Off', value: 0, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396083904.875>
+                                StaticText, 0x108b59b80, {{920.0, -395.0}, {319.0, 35.0}}, label: 'Skip Intros Automatically', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396519152.880>
+                                StaticText, 0x108b59ca0, {{920.0, -395.0}, {820.0, 35.0}}, label: 'Skip Intros Automatically, Off', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396212048.881>
+                        Cell, 0x108b59dc0, {{900.0, -306.0}, {860.0, 79.0}}, label: 'Theme Music, On' <AX element pid: 25625, elementOrHash.elementID: 105553152140432.434>
+                          Other, 0x108b59ee0, {{900.0, -538.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152291648.944>
+                            Other, 0x108b5a000, {{900.0, -538.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4577928800.911>
+                              Switch, 0x108b5a120, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Theme Music, On', value: 1, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577711984.914>
+                                StaticText, 0x108b5a240, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Theme Music', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577710384.917>
+                                StaticText, 0x108b5a360, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Theme Music, On', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577711520.918>
+                          Other, 0x108b5a480, {{900.0, -538.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4413764608.506>
+                            Other, 0x108b5a5a0, {{900.0, -538.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4577928800.911>
+                              Switch, 0x108b5a6c0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Theme Music, On', value: 1, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577711984.914>
+                                StaticText, 0x108b5a7e0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Theme Music', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577710384.917>
+                                StaticText, 0x108b5a900, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Theme Music, On', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577711520.918>
+                        Cell, 0x108b5aa20, {{900.0, -213.0}, {860.0, 79.0}}, label: 'Hide Spoilers, Off' <AX element pid: 25625, elementOrHash.elementID: 105553152146752.435>
+                          Other, 0x108b5ab40, {{900.0, -538.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4386903648.477>
+                          Other, 0x108b5ac60, {{900.0, -538.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152081136.945>
+                            Other, 0x108b5ad80, {{900.0, -538.0}, {860.0, 79.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4806663264.953>
+                              Switch, 0x108b5aea0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Hide Spoilers, Off', value: 0, Disabled <AX element pid: 25625, elementOrHash.elementID: 4780564320.962>
+                                StaticText, 0x108b5afc0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Hide Spoilers', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396554352.971>
+                                StaticText, 0x108b5b0e0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Hide Spoilers, Off', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780608672.972>
+                        Cell, 0x108b5b200, {{900.0, -120.0}, {860.0, 79.0}}, label: 'Show Missing Episodes, Off' <AX element pid: 25625, elementOrHash.elementID: 105553152135152.436>
+                          Other, 0x108b5b320, {{900.0, -538.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4780600752.481>
+                          Other, 0x108b5b440, {{900.0, -538.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152060352.946>
+                            Other, 0x108b5b560, {{900.0, -538.0}, {860.0, 79.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396436320.954>
+                              Switch, 0x108b5b680, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Show Missing Episodes, Off', value: 0, Disabled <AX element pid: 25625, elementOrHash.elementID: 4781096624.963>
+                                StaticText, 0x108b5b7a0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Show Missing Episodes', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396458640.973>
+                                StaticText, 0x108b5b8c0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Show Missing Episodes, Off', Disabled <AX element pid: 25625, elementOrHash.elementID: 4781445936.974>
+                        Cell, 0x108b5b9e0, {{900.0, -27.0}, {860.0, 66.0}}, label: 'Subtitles' <AX element pid: 25625, elementOrHash.elementID: 105553152146592.437>
+                          Other, 0x108b5bb00, {{900.0, -27.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152238656.892>
+                            Other, 0x108b5bc20, {{900.0, -27.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4780834096.955>
+                              Button, 0x108b5bd40, {{920.0, -11.0}, {819.0, 35.0}}, label: 'Subtitles', value: In the language I ..., Disabled <AX element pid: 25625, elementOrHash.elementID: 4781033376.964>
+                                StaticText, 0x108b5be60, {{920.0, -11.0}, {819.0, 35.0}}, label: 'Subtitles', Disabled <AX element pid: 25625, elementOrHash.elementID: 4781030816.975>
+                                Image, 0x108b5bf80, {{1727.0, -4.0}, {12.0, 21.0}}, identifier: 'chevron.forward', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780901936.976>
+                          Other, 0x108b5c0a0, {{900.0, -27.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4407009792.512>
+                            Other, 0x108b5c1c0, {{900.0, -27.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4780834096.955>
+                              Button, 0x108b5c2e0, {{920.0, -11.0}, {819.0, 35.0}}, label: 'Subtitles', value: In the language I ..., Disabled <AX element pid: 25625, elementOrHash.elementID: 4781033376.964>
+                                StaticText, 0x108b5c400, {{920.0, -11.0}, {819.0, 35.0}}, label: 'Subtitles', Disabled <AX element pid: 25625, elementOrHash.elementID: 4781030816.975>
+                                Image, 0x108b5c520, {{1727.0, -4.0}, {12.0, 21.0}}, identifier: 'chevron.forward', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780901936.976>
+                        Other, 0x108b5c640, {{900.0, 110.0}, {860.0, 46.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152146912.438>
+                          Other, 0x108b5c760, {{900.0, 110.0}, {860.0, 46.0}} <AX element pid: 25625, elementOrHash.elementID: 105553151726032.463>
+                        Cell, 0x108b5c880, {{900.0, 99.0}, {860.0, 66.0}}, label: 'Join with a Code' <AX element pid: 25625, elementOrHash.elementID: 105553152140192.439>
+                          Other, 0x108b5c9a0, {{900.0, 99.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 105553151553408.464>
+                            Other, 0x108b5cac0, {{900.0, 99.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396251312.492>
+                              Button, 0x108b5cbe0, {{920.0, 115.0}, {213.0, 35.0}}, label: 'Join with a Code', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396262608.517>
+                          Other, 0x108b5cd00, {{900.0, 99.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4416008192.516>
+                            Other, 0x108b5ce20, {{900.0, 99.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396251312.492>
+                              Button, 0x108b5cf40, {{920.0, 115.0}, {213.0, 35.0}}, label: 'Join with a Code', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396262608.517>
+                        Other, 0x108b5d060, {{900.0, 179.0}, {860.0, 46.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152140032.440>
+                          Other, 0x108b5d180, {{900.0, 179.0}, {860.0, 46.0}} <AX element pid: 25625, elementOrHash.elementID: 105553151325872.466>
+                            Other, 0x108b5d2a0, {{900.0, 179.0}, {860.0, 46.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4780715984.493>
+                              StaticText, 0x108b5d3c0, {{920.0, 179.0}, {295.0, 46.0}}, label: 'Profile and Server', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396347424.519>
+                        Cell, 0x108b5d4e0, {{900.0, 225.0}, {860.0, 158.0}}, label: 'Sign in automatically, Open as Jordan on this device, without asking who's watching., Off' <AX element pid: 25625, elementOrHash.elementID: 105553152145632.441>
+                          Other, 0x108b5d600, {{900.0, 225.0}, {860.0, 158.0}} <AX element pid: 25625, elementOrHash.elementID: 105553151112400.467>
+                            Other, 0x108b5d720, {{900.0, 225.0}, {860.0, 158.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4780531200.494>
+                              Switch, 0x108b5d840, {{920.0, 247.0}, {820.0, 114.0}}, label: 'Sign in automatically, Open as Jordan on this device, without asking who's watching., Off', value: 0, Disabled <AX element pid: 25625, elementOrHash.elementID: 4781032912.521>
+                                StaticText, 0x108b5d960, {{920.0, 247.0}, {266.0, 35.0}}, label: 'Sign in automatically', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780716832.548>
+                                StaticText, 0x108b5da80, {{920.0, 286.0}, {631.0, 75.0}}, label: 'Open as Jordan on this device, without asking who's watching.', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780750928.549>
+                                StaticText, 0x108b5dba0, {{920.0, 247.0}, {820.0, 114.0}}, label: 'Sign in automatically, Open as Jordan on this device, without asking who's watching., Off', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780751392.550>
+                          Other, 0x108b5dcc0, {{900.0, 225.0}, {860.0, 158.0}} <AX element pid: 25625, elementOrHash.elementID: 4416314880.520>
+                            Other, 0x108b5dde0, {{900.0, 225.0}, {860.0, 158.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4780531200.494>
+                              Switch, 0x108b5df00, {{920.0, 247.0}, {820.0, 114.0}}, label: 'Sign in automatically, Open as Jordan on this device, without asking who's watching., Off', value: 0, Disabled <AX element pid: 25625, elementOrHash.elementID: 4781032912.521>
+                                StaticText, 0x108b5e020, {{920.0, 247.0}, {266.0, 35.0}}, label: 'Sign in automatically', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780716832.548>
+                                StaticText, 0x108b5e140, {{920.0, 286.0}, {631.0, 75.0}}, label: 'Open as Jordan on this device, without asking who's watching.', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780750928.549>
+                                StaticText, 0x108b5e260, {{920.0, 247.0}, {820.0, 114.0}}, label: 'Sign in automatically, Open as Jordan on this device, without asking who's watching., Off', Disabled <AX element pid: 25625, elementOrHash.elementID: 4780751392.550>
+                        Cell, 0x108b5e380, {{900.0, 397.0}, {860.0, 66.0}}, label: 'Switch Profile' <AX element pid: 25625, elementOrHash.elementID: 105553152133552.442>
+                          Other, 0x108b5e4a0, {{900.0, 397.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 105553151633968.723>
+                            Other, 0x108b5e5c0, {{900.0, 397.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4397152528.606>
+                              Button, 0x108b5e6e0, {{920.0, 413.0}, {177.0, 35.0}}, label: 'Switch Profile', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577901072.609>
+                          Other, 0x108b5e800, {{900.0, 397.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4415450112.522>
+                            Other, 0x108b5e920, {{900.0, 397.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4397152528.606>
+                              Button, 0x108b5ea40, {{920.0, 413.0}, {177.0, 35.0}}, label: 'Switch Profile', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577901072.609>
+                        Cell, 0x108b5eb60, {{900.0, 477.0}, {860.0, 66.0}}, label: 'Sign Out' <AX element pid: 25625, elementOrHash.elementID: 105553152146832.443>
+                          Other, 0x108b5ec80, {{900.0, 477.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 105553151705248.724>
+                            Other, 0x108b5eda0, {{900.0, 477.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577701728.790>
+                              Button, 0x108b5eec0, {{920.0, 493.0}, {112.0, 35.0}}, label: 'Sign Out', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577506416.795>
+                          Other, 0x108b5efe0, {{900.0, 477.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4415689216.528>
+                            Other, 0x108b5f100, {{900.0, 477.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577701728.790>
+                              Button, 0x108b5f220, {{920.0, 493.0}, {112.0, 35.0}}, label: 'Sign Out', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577506416.795>
+                        Cell, 0x108b5f340, {{900.0, 557.0}, {860.0, 66.0}}, label: 'Use Another Server' <AX element pid: 25625, elementOrHash.elementID: 105553152145312.444>
+                          Other, 0x108b5f460, {{900.0, 557.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152198288.753>
+                            Other, 0x108b5f580, {{900.0, 557.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577328400.832>
+                              Button, 0x108b5f6a0, {{920.0, 573.0}, {251.0, 35.0}}, label: 'Use Another Server', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577864704.838>
+                          Other, 0x108b5f7c0, {{900.0, 557.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4414776320.526>
+                            Other, 0x108b5f8e0, {{900.0, 557.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577328400.832>
+                              Button, 0x108b5fa00, {{920.0, 573.0}, {251.0, 35.0}}, label: 'Use Another Server', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577864704.838>
+                        Cell, 0x108b5fb20, {{900.0, 637.0}, {860.0, 79.0}}, label: 'Detailed logging, Off' <AX element pid: 25625, elementOrHash.elementID: 105553152142192.445>
+                          Other, 0x108b5fc40, {{900.0, 637.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152282368.726>
+                            Other, 0x108b5fd60, {{900.0, 637.0}, {860.0, 79.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396455232.757>
+                              Switch, 0x108b5fe80, {{920.0, 659.0}, {820.0, 35.0}}, label: 'Detailed logging, Off', value: 0, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396478496.762>
+                                StaticText, 0x108b5ffa0, {{920.0, 659.0}, {210.0, 35.0}}, label: 'Detailed logging', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396525712.770>
+                                StaticText, 0x108b600c0, {{920.0, 659.0}, {820.0, 35.0}}, label: 'Detailed logging, Off', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396675872.771>
+                          Other, 0x108b601e0, {{900.0, 637.0}, {860.0, 79.0}} <AX element pid: 25625, elementOrHash.elementID: 4415519744.452>
+                            Other, 0x108b60300, {{900.0, 637.0}, {860.0, 79.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396455232.757>
+                              Switch, 0x108b60420, {{920.0, 659.0}, {820.0, 35.0}}, label: 'Detailed logging, Off', value: 0, Disabled <AX element pid: 25625, elementOrHash.elementID: 4396478496.762>
+                                StaticText, 0x108b60540, {{920.0, 659.0}, {210.0, 35.0}}, label: 'Detailed logging', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396525712.770>
+                                StaticText, 0x108b60660, {{920.0, 659.0}, {820.0, 35.0}}, label: 'Detailed logging, Off', Disabled <AX element pid: 25625, elementOrHash.elementID: 4396675872.771>
+                        Cell, 0x108b60780, {{900.0, 730.0}, {860.0, 66.0}}, label: 'Send logs' <AX element pid: 25625, elementOrHash.elementID: 105553152147232.446>
+                          Other, 0x108b608a0, {{900.0, 730.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152200848.826>
+                            Other, 0x108b609c0, {{900.0, 730.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577441232.898>
+                              Button, 0x108b60ae0, {{920.0, 746.0}, {128.0, 35.0}}, identifier: 'send-device-logs', label: 'Send logs', Disabled <AX element pid: 25625, elementOrHash.elementID: 4397671104.903>
+                          Other, 0x108b60c00, {{900.0, 730.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4415133696.504>
+                            Other, 0x108b60d20, {{900.0, 730.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577441232.898>
+                              Button, 0x108b60e40, {{920.0, 746.0}, {128.0, 35.0}}, identifier: 'send-device-logs', label: 'Send logs', Disabled <AX element pid: 25625, elementOrHash.elementID: 4397671104.903>
+                        Cell, 0x108b60f60, {{900.0, 810.0}, {860.0, 66.0}}, label: 'Logs sent.' <AX element pid: 25625, elementOrHash.elementID: 105553152133152.447>
+                          Other, 0x108b61080, {{900.0, 810.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152230256.868>
+                            Other, 0x108b611a0, {{900.0, 810.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4729649904.834>
+                              StaticText, 0x108b612c0, {{920.0, 825.0}, {141.0, 37.0}}, label: 'Logs sent.', Disabled <AX element pid: 25625, elementOrHash.elementID: 4386539376.841>
+                          Other, 0x108b613e0, {{900.0, 810.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4397722448.479>
+                        Cell, 0x108b61500, {{900.0, 890.0}, {860.0, 66.0}}, label: 'About, 0.1.0 (1)' <AX element pid: 25625, elementOrHash.elementID: 105553152132912.448>
+                          Other, 0x108b61620, {{900.0, 890.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 105553152240416.893>
+                            Other, 0x108b61740, {{900.0, 890.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577391872.873>
+                              Button, 0x108b61860, {{920.0, 906.0}, {819.0, 35.0}}, label: 'About, 0.1.0 (1)', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577612624.877>
+                                StaticText, 0x108b61980, {{920.0, 906.0}, {79.0, 35.0}}, label: 'About', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577857952.884>
+                                StaticText, 0x108b61aa0, {{920.0, 906.0}, {819.0, 35.0}}, label: 'About, 0.1.0 (1)', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577330992.885>
+                                Image, 0x108b61bc0, {{1727.0, 913.0}, {12.0, 21.0}}, identifier: 'chevron.forward', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577594064.886>
+                          Other, 0x108b61ce0, {{900.0, 890.0}, {860.0, 66.0}} <AX element pid: 25625, elementOrHash.elementID: 4414779392.524>
+                            Other, 0x108b61e00, {{900.0, 890.0}, {860.0, 66.0}}, Disabled <AX element pid: 25625, elementOrHash.elementID: 4577391872.873>
+                              Button, 0x108b61f20, {{920.0, 906.0}, {819.0, 35.0}}, label: 'About, 0.1.0 (1)', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577612624.877>
+                                StaticText, 0x108b62040, {{920.0, 906.0}, {79.0, 35.0}}, label: 'About', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577857952.884>
+                                StaticText, 0x108b62160, {{920.0, 906.0}, {819.0, 35.0}}, label: 'About, 0.1.0 (1)', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577330992.885>
+                                Image, 0x108b62280, {{1727.0, 913.0}, {12.0, 21.0}}, identifier: 'chevron.forward', Disabled <AX element pid: 25625, elementOrHash.elementID: 4577594064.886>
+                        Other, 0x108b623a0, {{0.0, 0.0}, {0.0, 0.0}}, label: '0 pages', value: 0% <AX element pid: 25625, elementOrHash.elementID: 4397726272.449>
+            Other, 0x108b624c0, {{258.0, 120.0}, {4.0, 4.0}} <AX element pid: 25625, elementOrHash.elementID: 4395912896.17>
+            Image, 0x108b625e0, {{52.0, 80.0}, {44.0, 44.0}}, label: 'ArcMark' <AX element pid: 25625, elementOrHash.elementID: 4396026464.18>
+            Image, 0x108b62700, {{52.0, 95.0}, {54.0, 14.0}}, label: 'ArcLogo' <AX element pid: 25625, elementOrHash.elementID: 4396026928.19>
+            Other, 0x108b62820, {{42.0, 154.0}, {64.0, 1.0}} <AX element pid: 25625, elementOrHash.elementID: 4396030304.20>
+            Button, 0x108b62940, {{42.0, 163.0}, {108.0, 64.0}}, label: 'J' <AX element pid: 25625, elementOrHash.elementID: 4396035936.21>
+              StaticText, 0x108b62a60, {{42.0, 163.0}, {108.0, 64.0}}, label: 'J' <AX element pid: 25625, elementOrHash.elementID: 4396032320.30>
+              StaticText, 0x108b62b80, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Jordan' <AX element pid: 25625, elementOrHash.elementID: 4396032784.31>
+            Button, 0x108b62ca0, {{42.0, 247.0}, {108.0, 64.0}}, label: 'Search' <AX element pid: 25625, elementOrHash.elementID: 4396037792.22>
+              Image, 0x108b62dc0, {{42.0, 247.0}, {108.0, 64.0}}, identifier: 'magnifyingglass', label: 'Search' <AX element pid: 25625, elementOrHash.elementID: 4396036864.32>
+              StaticText, 0x108b62ee0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Search' <AX element pid: 25625, elementOrHash.elementID: 4396037328.33>
+            Button, 0x108b63000, {{42.0, 319.0}, {108.0, 64.0}}, label: 'Home' <AX element pid: 25625, elementOrHash.elementID: 4396041024.6>
+              Image, 0x108b63120, {{42.0, 319.0}, {108.0, 64.0}}, identifier: 'house', label: 'Home' <AX element pid: 25625, elementOrHash.elementID: 4396039552.34>
+              StaticText, 0x108b63240, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Home' <AX element pid: 25625, elementOrHash.elementID: 4396040016.35>
+            Button, 0x108b63360, {{42.0, 391.0}, {108.0, 64.0}}, label: 'Bookmark' <AX element pid: 25625, elementOrHash.elementID: 4396042496.23>
+              Image, 0x108b63480, {{42.0, 391.0}, {108.0, 64.0}}, identifier: 'bookmark', label: 'Bookmark' <AX element pid: 25625, elementOrHash.elementID: 4396040480.36>
+              StaticText, 0x108b635a0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Watchlist' <AX element pid: 25625, elementOrHash.elementID: 4396042032.37>
+            Button, 0x108b636c0, {{42.0, 463.0}, {108.0, 64.0}}, label: 'Movie' <AX element pid: 25625, elementOrHash.elementID: 4397250896.24>
+              Image, 0x108b637e0, {{42.0, 463.0}, {108.0, 64.0}}, identifier: 'film', label: 'Movie' <AX element pid: 25625, elementOrHash.elementID: 4397195328.38>
+              StaticText, 0x108b63900, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Movies' <AX element pid: 25625, elementOrHash.elementID: 4397146176.39>
+            Button, 0x108b63a20, {{42.0, 535.0}, {108.0, 64.0}}, label: 'Tv' <AX element pid: 25625, elementOrHash.elementID: 4397191008.25>
+              Image, 0x108b63b40, {{42.0, 535.0}, {108.0, 64.0}}, identifier: 'tv', label: 'Tv' <AX element pid: 25625, elementOrHash.elementID: 4397157488.40>
+              StaticText, 0x108b63c60, {{0.0, 0.0}, {0.0, 0.0}}, label: 'TV Shows' <AX element pid: 25625, elementOrHash.elementID: 4397157952.41>
+            Button, 0x108b63d80, {{42.0, 607.0}, {108.0, 64.0}}, label: 'list.bullet.rectangle' <AX element pid: 25625, elementOrHash.elementID: 4396043424.26>
+              Image, 0x108b63ea0, {{42.0, 607.0}, {108.0, 64.0}}, identifier: 'list.bullet.rectangle', label: 'list.bullet.rectangle' <AX element pid: 25625, elementOrHash.elementID: 4396041488.42>
+              StaticText, 0x108b63fc0, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Playlists' <AX element pid: 25625, elementOrHash.elementID: 4396044096.43>
+            Button, 0x108b640e0, {{42.0, 679.0}, {108.0, 64.0}}, label: 'gearshape' <AX element pid: 25625, elementOrHash.elementID: 4396046368.27>
+              Image, 0x108b64200, {{42.0, 679.0}, {108.0, 64.0}}, identifier: 'gearshape', label: 'gearshape' <AX element pid: 25625, elementOrHash.elementID: 4396045024.44>
+              StaticText, 0x108b64320, {{0.0, 0.0}, {0.0, 0.0}}, label: 'Settings' <AX element pid: 25625, elementOrHash.elementID: 4396045904.45>
+            Other, 0x108b64440, {{42.0, 751.0}, {64.0, 1.0}} <AX element pid: 25625, elementOrHash.elementID: 4396047296.28>
