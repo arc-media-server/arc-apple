@@ -3,9 +3,46 @@ import Foundation
 import FoundationNetworking
 #endif
 
-// Original downloads (/api/v1/downloads, arc-media-server docs/DOWNLOADS-OFFLINE-API.md): the
-// server prepares a film's or episode's original file and a bundle of its artwork, the app
-// fetches them by range, checks size and SHA-256, and keeps them for watching offline.
+// Downloads (/api/v1/downloads, arc-media-server docs/DOWNLOADS-OFFLINE-API.md): the server
+// prepares a film's or episode's original file, or a smaller copy it converts (a quality preset),
+// and a bundle of its artwork; the app fetches them by range, checks size and SHA-256, and keeps
+// them for watching offline.
+
+/// A smaller copy the server can make for a download (`GET /capabilities`' `download_qualities`):
+/// an H.264 MP4 no taller than `maxHeight`, its video at most `videoKbps`, with one stereo track.
+public struct DownloadQuality: Codable, Sendable, Hashable, Identifiable {
+    /// What to send as `quality` ("1080p", "720p", "480p"): a token, never translated.
+    public let id: String
+    @Default<Defaults.Zero> public var maxHeight: Int
+    @Default<Defaults.Zero> public var videoKbps: Int
+
+    public init(id: String, maxHeight: Int, videoKbps: Int) {
+        self.id = id
+        self.maxHeight = maxHeight
+        self.videoKbps = videoKbps
+    }
+
+    /// Stereo AAC alongside the picture, as the server encodes it (an estimate).
+    public static let audioKbps = 160
+
+    /// About how big a copy of `durationMs` would be at most. The server reports the real size
+    /// once it has made it; a quiet picture comes out smaller.
+    public func estimatedBytes(durationMs: Int64) -> Int64 {
+        guard videoKbps > 0, durationMs > 0 else { return 0 }
+        return Int64(videoKbps + Self.audioKbps) * 1000 / 8 * durationMs / 1000
+    }
+
+    /// The presets worth offering for a picture `sourceHeight` tall, biggest first: none taller
+    /// than the source (the server doesn't enlarge, so they'd be another copy of the same size),
+    /// though the one at the source's own height stays, since it still makes the file smaller.
+    /// Every preset when the height isn't known.
+    public static func offered(_ all: [DownloadQuality], sourceHeight: Int?) -> [DownloadQuality] {
+        let sorted = all.filter { $0.maxHeight > 0 }.sorted { $0.maxHeight > $1.maxHeight }
+        guard let h = sourceHeight, h > 0 else { return sorted }
+        let fitting = sorted.filter { $0.maxHeight <= h + h / 20 }
+        return fitting.isEmpty ? Array(sorted.suffix(1)) : fitting
+    }
+}
 
 /// A download the server is preparing or has prepared for this profile and device.
 public struct DownloadRecord: Codable, Sendable, Hashable, Identifiable {
@@ -19,6 +56,9 @@ public struct DownloadRecord: Codable, Sendable, Hashable, Identifiable {
     @Default<Defaults.Empty> public var sha256: String
     @Default<Defaults.Zero64> public var size: Int64
     @Default<Defaults.Zero64> public var createdAt: Int64
+    /// original or converted; a converted one names its preset.
+    @Default<Defaults.Empty> public var mode: String
+    public var quality: String?
 
     public var ready: Bool { state == "ready" }
     public var failed: Bool { state == "failed" }
@@ -65,11 +105,13 @@ public struct DownloadManifest: Codable, Sendable, Hashable {
     @Default<Defaults.Empty> public var serverId: String
     @Default<Defaults.Empty> public var profileId: String
     @Default<Defaults.Empty> public var mode: String
+    /// The preset of a converted copy.
+    public var quality: String?
     public let item: Title
     @Default<Defaults.List<Asset>> public var assets: [Asset]
     @Default<Defaults.List<Unavailable>> public var unavailable: [Unavailable]
 
-    /// The original file.
+    /// The file to keep: the original, or the converted copy.
     public var media: Asset? { assets.first { $0.role == "media" } }
     public var poster: Asset? { assets.first { $0.role == "poster" } }
 }
@@ -78,13 +120,17 @@ private struct PrepareBody: Encodable {
     let itemId: String
     let fileId: Int64
     let mode: String
+    /// Only for a converted copy.
+    let quality: String?
     let idempotencyKey: String
 }
 
 public extension ArcAPI {
-    /// Asks the server to prepare `fileId` of `itemId`. The same key answers with the same record.
-    func prepareDownload(itemId: String, fileId: Int64, key: String) async throws -> DownloadRecord {
-        try await sendJSON("POST", "downloads", PrepareBody(itemId: itemId, fileId: fileId, mode: "original", idempotencyKey: key))
+    /// Asks the server to prepare `fileId` of `itemId`: the original, or a copy converted to the
+    /// `quality` preset. The same key answers with the same record.
+    func prepareDownload(itemId: String, fileId: Int64, key: String, quality: String? = nil) async throws -> DownloadRecord {
+        try await sendJSON("POST", "downloads", PrepareBody(itemId: itemId, fileId: fileId, mode: quality == nil ? "original" : "converted",
+                                                           quality: quality, idempotencyKey: key))
     }
 
     func download(_ id: String) async throws -> DownloadRecord {
@@ -220,6 +266,8 @@ public struct OfflineTitle: Codable, Sendable, Hashable, Identifiable {
     public var profileId: String
     public var itemId: String
     public var fileId: Int64
+    /// The preset of a converted copy; nil for the original.
+    public var quality: String?
     public var downloadId: String?
     public var revision: String?
     public var title: String
@@ -230,7 +278,7 @@ public struct OfflineTitle: Codable, Sendable, Hashable, Identifiable {
     public var year: Int?
     public var overview: String?
     public var durationMs: Int64
-    /// The original's size and digest from the manifest.
+    /// The file's size and digest from the manifest (the original's, or the converted copy's).
     public var size: Int64
     public var sha256: String?
     public var phase: Phase
@@ -246,7 +294,7 @@ public struct OfflineTitle: Codable, Sendable, Hashable, Identifiable {
     public var added: Date
 
     public init(id: String, server: String, profileId: String, itemId: String, fileId: Int64, title: String,
-                kind: String, seriesTitle: String? = nil, season: Int? = nil, episode: Int? = nil, year: Int? = nil,
+                kind: String, quality: String? = nil, seriesTitle: String? = nil, season: Int? = nil, episode: Int? = nil, year: Int? = nil,
                 durationMs: Int64 = 0, size: Int64 = 0, added: Date = Date()) {
         self.id = id
         self.server = server
@@ -255,6 +303,7 @@ public struct OfflineTitle: Codable, Sendable, Hashable, Identifiable {
         self.fileId = fileId
         self.title = title
         self.kind = kind
+        self.quality = quality
         self.seriesTitle = seriesTitle
         self.season = season
         self.episode = episode

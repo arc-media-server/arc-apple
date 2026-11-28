@@ -2,14 +2,16 @@ import ArcKit
 import SwiftUI
 
 /// The Download screen: every way of downloading goes through it, so it reads the same for a
-/// whole show, a season, one episode or a film (and a quality choice can live here once the
-/// server converts downloads).
+/// whole show, a season, one episode or a film.
 ///
 /// A show lists its seasons, each opening to its episodes, with a tick on each, and quick
 /// choices for all of it, what's unwatched, or none. Episodes already on the device show how far
 /// they've got and aren't chosen again; episodes not on disk are shown dimmed. It opens with
 /// what was asked for chosen: the unwatched episodes (a show's page), a season (its ⋯) or one
 /// episode (its download button or menu).
+///
+/// When the server converts downloads, a Quality choice comes first: Original, or a smaller copy
+/// (1080p, 720p, 480p) with about how big it'll be. The last choice is offered first next time.
 struct MobileDownloadSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(Browse.self) private var browse
@@ -24,6 +26,8 @@ struct MobileDownloadSheet: View {
     @State private var open: Set<Int> = []
     @State private var loading = true
     @State private var failed = false
+    /// nil: the original.
+    @State private var quality: String?
 
     private var isShow: Bool { request.item.isSeries }
 
@@ -39,8 +43,10 @@ struct MobileDownloadSheet: View {
                     }
                     .listRowBackground(ArcColor.surface2)
                 } else if let single {
+                    qualitySection
                     singleSection(single)
                 } else {
+                    qualitySection
                     Section {
                         HStack(spacing: 10) {
                             quick(L("downloads.choose_all"), "choose-all") { choose { _ in true } }
@@ -53,7 +59,9 @@ struct MobileDownloadSheet: View {
                     ForEach(seasons) { s in
                         seasonSection(s)
                     }
-                    Section {} footer: { Text(L("downloads.sheet_footer")) }
+                    if downloads.qualities.isEmpty {
+                        Section {} footer: { Text(L("downloads.sheet_footer")) }
+                    }
                 }
             }
             .listStyle(.insetGrouped)
@@ -102,9 +110,56 @@ struct MobileDownloadSheet: View {
                 Spacer(minLength: 0)
             }
         } footer: {
-            Text(L("downloads.sheet_footer"))
+            if downloads.qualities.isEmpty { Text(L("downloads.sheet_footer")) }
         }
         .listRowBackground(ArcColor.surface2)
+    }
+
+    // MARK: Quality
+
+    /// Original or a smaller copy, when the server converts downloads (Plex's Download Quality).
+    @ViewBuilder private var qualitySection: some View {
+        if !downloads.qualities.isEmpty {
+            Section {
+                Picker(L("downloads.quality"), selection: $quality) {
+                    Text(qualityLabel(nil)).tag(String?.none)
+                    ForEach(presets) { q in
+                        Text(qualityLabel(q)).tag(Optional(q.id))
+                    }
+                }
+                .pickerStyle(.menu)
+                .tint(ArcColor.muted)
+                .accessibilityIdentifier("download-sheet.quality")
+            } footer: {
+                Text(quality == nil ? L("downloads.quality_original_footer") : L("downloads.quality_converted_footer"))
+            }
+            .listRowBackground(ArcColor.surface2)
+        }
+    }
+
+    /// The presets for this title: none taller than a film's picture.
+    private var presets: [DownloadQuality] {
+        let height = single.flatMap { DownloadAction.file($0) }?.streams.first { $0.kind == "video" }?.height
+        return DownloadQuality.offered(downloads.qualities, sourceHeight: height)
+    }
+
+    /// How long what's chosen runs, for the size estimates.
+    private var chosenDurationMs: Int64 {
+        if let single { return single.durationMs }
+        return seasons.flatMap(\.episodes).filter { chosen.contains($0.id) }.reduce(0) { $0 + $1.durationMs }
+    }
+
+    /// "Original · 2.1 GB" (a film's size is known; a show's episodes' aren't), or
+    /// "720p · About 1.2 GB".
+    private func qualityLabel(_ q: DownloadQuality?) -> String {
+        guard let q else {
+            if let size = single.flatMap({ DownloadAction.file($0) })?.size, size > 0 {
+                return L("downloads.quality_original_size", OfflineText.size(size))
+            }
+            return L("downloads.quality_original")
+        }
+        let bytes = q.estimatedBytes(durationMs: chosenDurationMs)
+        return bytes > 0 ? L("downloads.quality_preset_size", q.id, OfflineText.size(bytes)) : q.id
     }
 
     // MARK: A show's seasons and episodes
@@ -222,6 +277,7 @@ struct MobileDownloadSheet: View {
 
     private func load() async {
         guard let api = app.api else { return }
+        quality = downloads.preferredQuality
         loading = true
         failed = false
         defer { loading = false }
@@ -229,6 +285,7 @@ struct MobileDownloadSheet: View {
             guard isShow else {
                 let item = request.item.files.isEmpty ? try await api.item(request.item.id) : request.item
                 single = item
+                if let q = quality, !presets.contains(where: { $0.id == q }) { quality = nil }
                 chosen = DownloadAction.file(item) != nil && downloads.title(for: item.id) == nil ? [item.id] : []
                 return
             }
@@ -259,9 +316,11 @@ struct MobileDownloadSheet: View {
     /// out the files, so each episode's are read first.
     private func start() {
         guard let api = app.api else { return }
+        let chosenQuality = self.quality
+        if !downloads.qualities.isEmpty { downloads.preferredQuality = chosenQuality }
         if let single {
             if let file = DownloadAction.file(single) {
-                downloads.start(single, file: file)
+                downloads.start(single, file: file, quality: chosenQuality)
                 browse.note(L("downloads.started", single.title))
             }
             dismiss()
@@ -275,7 +334,7 @@ struct MobileDownloadSheet: View {
             var added = 0
             for ep in picked where downloads.title(for: ep.id) == nil {
                 guard let full = try? await api.item(ep.id), let file = DownloadAction.file(full) else { continue }
-                downloads.start(full, file: file)
+                downloads.start(full, file: file, quality: chosenQuality)
                 added += 1
             }
             if added < picked.count {

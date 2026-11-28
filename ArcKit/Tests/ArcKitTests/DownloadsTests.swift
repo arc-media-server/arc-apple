@@ -148,4 +148,43 @@ final class DownloadsTests: XCTestCase {
         XCTAssertFalse(downloadFits(needed: 0, free: 10_000_000_000))
         XCTAssertFalse(downloadFits(needed: 100_000_000, free: 250_000_000))
     }
+
+    func testAConvertedCopySendsItsQuality() async throws {
+        answer(201, #"{"id":"d2","item_id":"m1","file_id":7,"state":"preparing","mode":"converted","quality":"720p","size":0}"#)
+        let record = try await api.prepareDownload(itemId: "m1", fileId: 7, key: "k-2", quality: "720p")
+        XCTAssertEqual(record.mode, "converted")
+        XCTAssertEqual(record.quality, "720p")
+        XCTAssertEqual(StubArc.bodies[0], #"{"file_id":7,"idempotency_key":"k-2","item_id":"m1","mode":"converted","quality":"720p"}"#)
+    }
+
+    func testCapabilitiesListTheQualities() throws {
+        let caps = try ArcJSON.decoder.decode(Capabilities.self, from: Data("""
+        {"features":{"downloads_original":{"supported":true,"available":true,"allowed":true},
+                     "downloads_converted":{"supported":true,"available":true,"allowed":true}},
+         "download_qualities":[{"id":"720p","max_height":720,"video_kbps":4000},{"id":"1080p","max_height":1080,"video_kbps":8000},
+                               {"id":"480p","max_height":480,"video_kbps":1500}]}
+        """.utf8))
+        XCTAssertTrue(caps.usable("downloads_converted"))
+        XCTAssertEqual(caps.downloadQualities.map(\.id), ["720p", "1080p", "480p"])
+        // An older server: no list.
+        XCTAssertEqual(try ArcJSON.decoder.decode(Capabilities.self, from: Data(#"{"features":{}}"#.utf8)).downloadQualities, [])
+
+        let all = caps.downloadQualities
+        XCTAssertEqual(DownloadQuality.offered(all, sourceHeight: nil).map(\.id), ["1080p", "720p", "480p"])
+        XCTAssertEqual(DownloadQuality.offered(all, sourceHeight: 2160).map(\.id), ["1080p", "720p", "480p"])
+        XCTAssertEqual(DownloadQuality.offered(all, sourceHeight: 1080).map(\.id), ["1080p", "720p", "480p"])
+        XCTAssertEqual(DownloadQuality.offered(all, sourceHeight: 720).map(\.id), ["720p", "480p"])
+        XCTAssertEqual(DownloadQuality.offered(all, sourceHeight: 360).map(\.id), ["480p"])
+
+        // Two hours at 720p: (4000 + 160) kbps × 7200 s ≈ 3.7 GB.
+        XCTAssertEqual(all[0].estimatedBytes(durationMs: 7_200_000), 3_744_000_000)
+        XCTAssertEqual(all[0].estimatedBytes(durationMs: 0), 0)
+    }
+
+    func testAnOlderIndexStillReads() throws {
+        // Saved before quality existed: it reads as the original.
+        let old = #"{"titles":[{"id":"1","server":"s","profileId":"p","itemId":"m","fileId":1,"title":"Heat","kind":"movie","durationMs":0,"size":0,"phase":"available","received":0,"positionMs":0,"added":0}]}"#
+        let index = try JSONDecoder().decode(OfflineIndex.self, from: Data(old.utf8))
+        XCTAssertNil(index.titles[0].quality)
+    }
 }
