@@ -59,8 +59,9 @@ struct MobileLibrariesScreen: View {
     }
 }
 
-/// A library: its titles in a grid, sorted and filtered from the toolbar (Sort, Unwatched Only),
-/// or its collections; an Other videos library shows its folders.
+/// A library: its Recommended rows (where it opens, as on the Apple TV and Plex), its titles in a
+/// grid sorted and filtered from the toolbar (Sort, Unwatched Only), or its collections; an Other
+/// videos library shows its folders.
 struct MobileLibraryScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Browse.self) private var browse
@@ -69,8 +70,9 @@ struct MobileLibraryScreen: View {
     var genre: String? = nil
     var title: String? = nil
 
-    enum Show: Hashable { case titles, collections }
-    @State private var show: Show = .titles
+    enum Show: Hashable { case recommended, titles, collections }
+    @State private var show: Show
+    @State private var recommended: [LoadedRow] = []
     @State private var query = LibraryQuery()
     @State private var items: [Item] = []
     @State private var total = 0
@@ -80,6 +82,14 @@ struct MobileLibraryScreen: View {
     @State private var problem: String?
     private static let page = 60
 
+    init(library: Library, genre: String? = nil, title: String? = nil) {
+        self.library = library
+        self.genre = genre
+        self.title = title
+        // A genre's titles open on the grid; a library opens on Recommended.
+        _show = State(initialValue: genre == nil ? .recommended : .titles)
+    }
+
     var body: some View {
         Group {
             if library.kind == "videos" {
@@ -88,7 +98,8 @@ struct MobileLibraryScreen: View {
                 ScrollView {
                     if genre == nil {
                         Picker("", selection: $show) {
-                            Text(L("library.titles")).tag(Show.titles)
+                            Text(L("library.recommended")).tag(Show.recommended)
+                            Text(L("library.browse")).tag(Show.titles)
                             Text(L("library.collections")).tag(Show.collections)
                         }
                         .pickerStyle(.segmented)
@@ -118,6 +129,17 @@ struct MobileLibraryScreen: View {
             MobileMessage(title: problem) { Task { await reload() } }
         } else {
             switch show {
+            case .recommended:
+                if recommended.isEmpty {
+                    MobileMessage(title: L("library.recommended_empty_title"), message: L("library.recommended_empty"))
+                } else {
+                    LazyVStack(alignment: .leading, spacing: 28) {
+                        ForEach(recommended) { row in
+                            MobileRow(title: row.title, cards: row.cards, style: row.style, continueRow: row.continueRow)
+                        }
+                    }
+                    .padding(.bottom, 12)
+                }
             case .titles:
                 if items.isEmpty {
                     MobileMessage(title: query.filtered ? L("library.nothing_matches") : L("library.empty"))
@@ -174,6 +196,13 @@ struct MobileLibraryScreen: View {
         problem = nil
         let started = Date()
         switch show {
+        case .recommended:
+            let (answer, failed) = await loadPage(app, "library recommended") { try await $0.recommended(libraryId: library.id) }
+            if let answer {
+                recommended = recommendedRows(answer, library: library)
+                ArcLogApp.debug("library \(library.id): \(recommended.count) recommended rows in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
+            }
+            problem = failed
         case .titles:
             let params = query.parameters(library: library, offset: 0, limit: Self.page)
             let (page, failed) = await loadPage(app, "library") { try await $0.items(params) }

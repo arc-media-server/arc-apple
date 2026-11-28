@@ -133,7 +133,6 @@
 "library.count" = "%d titles";
 "library.count_filtered" = "%d titles match";
 "library.show" = "Show";
-"library.titles" = "Titles";
 "library.recommended" = "Recommended";
 "library.browse" = "Browse";
 "library.recommended_empty_title" = "Nothing to recommend yet";
