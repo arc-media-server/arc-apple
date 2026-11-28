@@ -54,11 +54,11 @@ final class PictureInPicture: NSObject {
         observations = [
             c.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { @Sendable [weak self] c, _ in
                 let now = c.isPictureInPicturePossible
-                Task { @MainActor in self?.possible = now }
+                Task { @MainActor in if self?.possible != now { self?.possible = now } }
             },
             c.observe(\.isPictureInPictureActive, options: [.new]) { @Sendable [weak self] c, _ in
                 let now = c.isPictureInPictureActive
-                Task { @MainActor in self?.active = now }
+                Task { @MainActor in if self?.active != now { self?.active = now } }
             },
         ]
     }
@@ -70,8 +70,12 @@ final class PictureInPicture: NSObject {
 
     func stop() { controller?.stopPictureInPicture() }
 
-    /// The play state or place changed: the small window's controls read it again.
-    func refresh() { controller?.invalidatePlaybackState() }
+    /// The play state or place changed: the small window's controls read it again (only while
+    /// it's showing; Watch Together moves the place often).
+    func refresh() {
+        guard let controller, controller.isPictureInPictureActive else { return }
+        controller.invalidatePlaybackState()
+    }
 
     func detach() {
         observations = []
