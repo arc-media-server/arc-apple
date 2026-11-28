@@ -85,7 +85,7 @@ final class MobileWalkThrough: XCTestCase {
                 press(trailer)
                 pause(4)
                 shot("m10b-extra-player")
-                let closeExtra = app.buttons["extra.close"]
+                let closeExtra = app.buttons["simple-player.close"]
                 if !closeExtra.isHittable { app.tap(); pause(1) }
                 if closeExtra.exists { press(closeExtra) }
                 pause(2)
@@ -95,6 +95,13 @@ final class MobileWalkThrough: XCTestCase {
             app.swipeDown()
             app.swipeDown()
             pause(1)
+            // Download beside Play: the stand-in's clip downloads in a moment.
+            let download = app.buttons["details.download"]
+            if download.waitForExistence(timeout: 3) {
+                press(download)
+                pause(2)
+                shot("m10c-film-downloading")
+            }
             let play = app.buttons["details.play"]
             if play.waitForExistence(timeout: 3) {
                 press(play)
@@ -150,6 +157,27 @@ final class MobileWalkThrough: XCTestCase {
         tap(app.tabBars.buttons["Watchlist"])
         pause(3)
         shot("m14a-watchlist")
+
+        // Downloads, a tab of its own once the server allows them: the film downloaded above,
+        // then played from the device.
+        let downloadsTab = app.tabBars.buttons["Downloads"]
+        if downloadsTab.waitForExistence(timeout: 3) {
+            tap(downloadsTab)
+            pause(3)
+            shot("m20-downloads")
+            let row = app.buttons["downloads.row"].firstMatch
+            if row.waitForExistence(timeout: 3) {
+                press(row)
+                pause(4)
+                shot("m20a-offline-player")
+                let closePlayer = app.buttons["simple-player.close"]
+                if !closePlayer.isHittable { app.tap(); pause(1) }
+                if closePlayer.exists { press(closePlayer) }
+                pause(2)
+                XCUIDevice.shared.orientation = .portrait
+                pause(1)
+            }
+        }
 
         // Watch Together (the stand-in has a room this profile hosts and one Jo invited it to):
         // Home's row under Continue Watching, the host's lobby (Leave closes it), then inviting

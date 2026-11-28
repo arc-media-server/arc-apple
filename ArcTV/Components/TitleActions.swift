@@ -129,6 +129,10 @@ struct TitleActions: View {
                 Label(L("actions.more"), systemImage: "ellipsis")
             }
         }
+        #if os(iOS)
+        // Downloads for watching offline (iPhone and iPad), as Plex's menus have.
+        if item.kind == "movie" || item.isEpisode { DownloadAction(item: item) }
+        #endif
         if item.kind == "movie" || item.isEpisode {
             Button { browse.together.inviting = .init(itemId: item.id, title: item.title) } label: {
                 Label(L("together.menu"), systemImage: "person.2")

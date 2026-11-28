@@ -1,0 +1,203 @@
+import ArcKit
+import SwiftUI
+import UIKit
+
+/// Downloads: this profile's films and episodes kept on the device, newest first, as Plex's
+/// Downloads. Each shows how far it has got; a downloaded one plays from the device, with or
+/// without a connection. Swipe to pause, carry on or delete.
+struct MobileDownloadsScreen: View {
+    @Environment(DownloadManager.self) private var downloads
+    /// Watching with no connection (from Who's watching): a button to go back.
+    var leave: (() -> Void)? = nil
+    @State private var playing: OfflineTitle?
+    @State private var deleting: OfflineTitle?
+
+    var body: some View {
+        Group {
+            if downloads.titles.isEmpty {
+                MobileMessage(title: L("downloads.empty_title"), message: L("downloads.empty_body"))
+            } else {
+                List {
+                    Section {
+                        ForEach(downloads.titles) { title in
+                            row(title)
+                        }
+                    } footer: {
+                        Text(L("downloads.footer"))
+                    }
+                }
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+            }
+        }
+        .navigationTitle(L("downloads.title"))
+        .toolbar {
+            if let leave {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(L("common.close"), action: leave).accessibilityIdentifier("downloads.leave")
+                }
+            }
+        }
+        .fullScreenCover(item: $playing) { title in
+            OfflinePlayer(title: title)
+        }
+        .confirmationDialog(L("downloads.delete_title"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                            presenting: deleting) { title in
+            Button(L("downloads.delete"), role: .destructive) { downloads.delete(title.id) }
+            Button(L("common.cancel"), role: .cancel) {}
+        } message: { title in
+            Text(L("downloads.delete_body", title.title))
+        }
+    }
+
+    private func row(_ title: OfflineTitle) -> some View {
+        Button { open(title) } label: {
+            HStack(spacing: 14) {
+                OfflinePoster(url: downloads.posterURL(title))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title.isEpisode ? (title.seriesTitle ?? title.title) : title.title)
+                        .font(.body.weight(.semibold)).lineLimit(1)
+                    if let line = OfflineText.line(title) {
+                        Text(line).font(.subheadline).foregroundStyle(ArcColor.muted).lineLimit(1)
+                    }
+                    Text(OfflineText.status(title)).font(.footnote).foregroundStyle(title.phase == .failed ? ArcColor.error : ArcColor.muted)
+                    if title.phase == .downloading || title.phase == .paused {
+                        ProgressView(value: title.fraction).tint(ArcColor.foreground)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(ArcColor.surface2)
+        .accessibilityIdentifier("downloads.row")
+        .swipeActions(edge: .trailing) {
+            Button(role: .destructive) { deleting = title } label: { Label(L("downloads.delete"), systemImage: "trash") }
+            if title.pending {
+                Button { downloads.pause(title.id) } label: { Label(L("downloads.pause"), systemImage: "pause") }
+            } else if title.phase == .paused || title.phase == .failed {
+                Button { downloads.resume(title.id) } label: { Label(L("downloads.resume"), systemImage: "arrow.down") }
+            }
+        }
+    }
+
+    private func open(_ title: OfflineTitle) {
+        switch title.phase {
+        case .available: if downloads.fileURL(title) != nil { playing = title }
+        case .paused, .failed: downloads.resume(title.id)
+        default: break
+        }
+    }
+}
+
+/// A downloaded film or episode, from the device. Where it was left is kept here (Arc has no
+/// offline watch-state sync yet), and it carries on from there next time.
+struct OfflinePlayer: View {
+    @Environment(DownloadManager.self) private var downloads
+    let title: OfflineTitle
+
+    var body: some View {
+        let start = title.durationMs > 0 && title.positionMs < title.durationMs - 30_000 ? Double(title.positionMs) / 1000 : 0
+        MobileSimplePlayer(title: title.isEpisode ? (title.seriesTitle ?? title.title) : title.title,
+                           subtitle: OfflineText.line(title) ?? "", durationMs: title.durationMs, startSeconds: start,
+                           engine: EngineChoice.make()) {
+            guard let url = downloads.fileURL(title) else { throw UnexpectedAnswer() }
+            ArcLogApp.info("playing a download (\(title.kind))")
+            return url
+        } closed: { seconds in
+            downloads.savePosition(title.id, seconds: seconds)
+        }
+    }
+}
+
+/// The poster kept with a download, or a plain tile.
+struct OfflinePoster: View {
+    let url: URL?
+
+    var body: some View {
+        Group {
+            if let url, let image = UIImage(contentsOfFile: url.path) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                ArcColor.surface3.overlay { Image(systemName: "film").foregroundStyle(ArcColor.subtle) }
+            }
+        }
+        .frame(width: 54, height: 80)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+enum OfflineText {
+    /// "S1 · E4 · Pilot" for an episode, the year for a film.
+    static func line(_ t: OfflineTitle) -> String? {
+        if t.isEpisode {
+            guard let episode = t.episode else { return t.title }
+            let code = (t.season ?? 0) == 0 ? L("episode.special", episode) : L("episode.code", t.season ?? 0, episode)
+            return L("episode.with_title", code, t.title)
+        }
+        return t.year.map(String.init)
+    }
+
+    static func size(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+
+    static func status(_ t: OfflineTitle) -> String {
+        switch t.phase {
+        case .preparing: return L("downloads.preparing")
+        case .queued: return L("downloads.waiting")
+        case .downloading: return L("downloads.progress", Int(t.fraction * 100), size(t.size))
+        case .paused: return L("downloads.paused", Int(t.fraction * 100))
+        case .verifying: return L("downloads.checking")
+        case .available: return L("downloads.done", size(t.size))
+        case .failed: return problem(t.problem)
+        }
+    }
+
+    static func problem(_ reason: String?) -> String {
+        switch reason {
+        case "no_space": return L("downloads.failed_space")
+        case "not_allowed": return L("downloads.failed_not_allowed")
+        case "unsupported": return L("downloads.failed_unsupported")
+        default: return L("downloads.failed")
+        }
+    }
+}
+
+/// Download for a film's or episode's menu (and the film's page): Download, then Cancel Download
+/// while it's fetched, or Remove Download once it's on the device.
+struct DownloadAction: View {
+    @Environment(DownloadManager.self) private var downloads
+    let item: Item
+    var wide = false
+
+    /// The file to download: the title's one file (not a split one, which can't be downloaded).
+    static func file(_ item: Item) -> MediaFile? {
+        guard item.playable, item.available, !item.files.contains(where: { $0.part > 1 }) else { return nil }
+        return item.files.first { !$0.missing }
+    }
+
+    var body: some View {
+        if let held = downloads.title(for: item.id) {
+            Button { downloads.delete(held.id) } label: {
+                label(held.phase == .available ? L("downloads.remove") : L("downloads.cancel"),
+                      held.phase == .available ? "checkmark.circle" : "xmark.circle")
+            }
+            .accessibilityIdentifier("details.download")
+        } else if downloads.usable, let file = Self.file(item) {
+            Button { downloads.start(item, file: file) } label: {
+                label(L("downloads.download"), "arrow.down.circle")
+            }
+            .accessibilityIdentifier("details.download")
+        }
+    }
+
+    @ViewBuilder private func label(_ text: String, _ icon: String) -> some View {
+        if wide {
+            Label(text, systemImage: icon).frame(maxWidth: .infinity)
+        } else {
+            Label(text, systemImage: icon)
+        }
+    }
+}

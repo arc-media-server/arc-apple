@@ -2,20 +2,54 @@ import ArcKit
 import AVFoundation
 import SwiftUI
 
-/// A trailer or other extra, full screen: a tap shows or hides close, play/pause, back and forward
-/// 10 seconds and the time line, which hide by themselves while it plays. It closes at its end.
-/// It goes through a cast link, as Apple's player can't send the sign-in header (the Apple TV's
-/// ExtraPlayerScreen does the same).
+/// A trailer or other extra, full screen. It goes through a cast link, as Apple's player can't
+/// send the sign-in header (the Apple TV's ExtraPlayerScreen does the same).
 struct MobileExtraPlayer: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
     let extra: Extra
-    @State private var engine = AVPlayerEngine()
+
+    var body: some View {
+        MobileSimplePlayer(title: extra.title, subtitle: extraLabel(extra), durationMs: extra.durationMs,
+                           engine: AVPlayerEngine()) {
+            guard let api = app.api else { throw UnexpectedAnswer() }
+            ArcLogApp.info("playing an extra (\(extra.kind))")
+            return try await api.castLink(for: extra.streamUrl)
+        }
+    }
+}
+
+/// A player with just the basics, full screen: a tap shows or hides close, play/pause, back and
+/// forward 10 seconds and the time line, which hide by themselves while it plays. It closes at
+/// its end. For extras and for downloads watched on this device; titles streamed from Arc use
+/// MobilePlayerScreen.
+struct MobileSimplePlayer: View {
+    @Environment(\.dismiss) private var dismiss
+    let title: String
+    let subtitle: String
+    let durationMs: Int64
+    let startSeconds: Double
+    @State private var engine: PlaybackEngine
+    /// Where to play from.
+    let source: () async throws -> URL
+    /// Told where it was left (0 when it played to the end) as it closes.
+    let closed: (Double) -> Void
     @State private var loading = true
     @State private var problem: String?
     @State private var controls = true
     @State private var playing = true
     @State private var hide: Task<Void, Never>?
+    @State private var ended = false
+
+    init(title: String, subtitle: String, durationMs: Int64, startSeconds: Double = 0, engine: @autoclosure () -> PlaybackEngine,
+         source: @escaping () async throws -> URL, closed: @escaping (Double) -> Void = { _ in }) {
+        self.title = title
+        self.subtitle = subtitle
+        self.durationMs = durationMs
+        self.startSeconds = startSeconds
+        _engine = State(initialValue: engine())
+        self.source = source
+        self.closed = closed
+    }
 
     var body: some View {
         ZStack {
@@ -45,6 +79,7 @@ struct MobileExtraPlayer: View {
         .onAppear(perform: begin)
         .onDisappear {
             hide?.cancel()
+            closed(ended ? 0 : engine.currentSeconds)
             engine.stop()
             Orientation.release()
         }
@@ -60,10 +95,10 @@ struct MobileExtraPlayer: View {
                         .background(Circle().fill(.black.opacity(0.35)))
                 }
                 .accessibilityLabel(Text(L("common.close")))
-                .accessibilityIdentifier("extra.close")
+                .accessibilityIdentifier("simple-player.close")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(extra.title).font(.headline).lineLimit(1)
-                    Text(extraLabel(extra)).font(.subheadline).foregroundStyle(ArcColor.muted).lineLimit(1)
+                    Text(title).font(.headline).lineLimit(1)
+                    Text(subtitle).font(.subheadline).foregroundStyle(ArcColor.muted).lineLimit(1)
                 }
                 Spacer()
             }
@@ -79,10 +114,10 @@ struct MobileExtraPlayer: View {
             .buttonStyle(.plain)
             .opacity(loading ? 0 : 1)
             Spacer()
-            if extra.durationMs > 0 {
+            if durationMs > 0 {
                 // The engine's position, read twice a second while the controls show.
                 TimelineView(.periodic(from: .now, by: 0.5)) { _ in
-                    let length = Double(extra.durationMs) / 1000
+                    let length = Double(durationMs) / 1000
                     let at = min(engine.currentSeconds, length)
                     VStack(spacing: 4) {
                         ProgressView(value: at, total: max(length, 1)).tint(ArcColor.foreground)
@@ -118,21 +153,20 @@ struct MobileExtraPlayer: View {
             case .ready:
                 loading = false
                 show()
-            case .ended: dismiss()
+            case .ended:
+                ended = true
+                dismiss()
             case .failed(let reason):
-                ArcLogApp.warn("an extra didn't play: \(reason)")
+                ArcLogApp.warn("simple player: it didn't play: \(reason)")
                 problem = L("player.failed")
             case .waiting: break
             }
         }
         Task {
-            guard let api = app.api else { return }
             do {
-                let url = try await api.castLink(for: extra.streamUrl)
-                ArcLogApp.info("playing an extra (\(extra.kind))")
-                engine.load(url, headers: [:], startSeconds: 0)
+                engine.load(try await source(), headers: [:], startSeconds: startSeconds)
             } catch {
-                ArcLogApp.warn("an extra's link failed: \(type(of: error))")
+                ArcLogApp.warn("simple player: no address to play: \(type(of: error))")
                 problem = L("player.failed")
             }
         }

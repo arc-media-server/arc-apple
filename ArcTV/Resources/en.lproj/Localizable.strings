@@ -447,3 +447,28 @@
 "mobile.pip_playing" = "Playing in Picture in Picture";
 "mobile.airplay" = "AirPlay";
 "mobile.airplay_playing" = "Playing with AirPlay";
+
+/* Downloads on iPhone and iPad */
+"downloads.title" = "Downloads";
+"downloads.download" = "Download";
+"downloads.cancel" = "Cancel Download";
+"downloads.remove" = "Remove Download";
+"downloads.empty_title" = "No Downloads";
+"downloads.empty_body" = "Download films and episodes from their menu or page to watch them without a connection.";
+"downloads.footer" = "Downloads are the original files, kept on this device for this profile. Where you stop watching a download is remembered on this device only.";
+"downloads.preparing" = "Preparing…";
+"downloads.waiting" = "Waiting";
+"downloads.progress" = "Downloading · %1$d%% of %2$@";
+"downloads.paused" = "Paused · %d%%";
+"downloads.checking" = "Checking…";
+"downloads.done" = "Downloaded · %@";
+"downloads.failed" = "Didn't download. Tap to try again.";
+"downloads.failed_space" = "Not enough space on this device.";
+"downloads.failed_not_allowed" = "This profile can't download from this server.";
+"downloads.failed_unsupported" = "This file can't be downloaded.";
+"downloads.pause" = "Pause";
+"downloads.resume" = "Resume";
+"downloads.delete" = "Delete";
+"downloads.delete_title" = "Delete Download?";
+"downloads.delete_body" = "“%@” will be removed from this device. It stays on the server.";
+"downloads.watch_offline" = "Watch Downloads";

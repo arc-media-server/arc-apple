@@ -249,6 +249,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # Preferences: the recorded ones with the change made (not kept between requests).
         if method == "PATCH" and path == "me/prefs":
             return self.json(200, dict(answers["GET me/prefs"]["body"], **(body or {})))
+        # Downloads (iPhone and iPad): the server may download; a download is ready at once and
+        # its original is the sample clip, served in ranges, with a poster.
+        if method == "GET" and path == "capabilities":
+            return self.json(200, {"features": {"downloads_original": {"supported": True, "available": True, "allowed": True}}})
+        if parts[0] == "downloads":
+            return self.downloads(method, parts, body)
         if method in ("PUT", "DELETE") or (method == "POST" and (path.endswith("/ping") or path == "auth/logout")):
             return self.send(204, b"")
         # Timeline thumbnails: one placeholder sheet of 4 x 3 for the 12-second clip.
@@ -415,6 +421,33 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not action:
                     return self.json(200, wt_room(rid, r))
         return self.json(404, {"error": "room or playable invitation not found"})
+
+    def downloads(self, method, parts, body):
+        if method == "POST" and len(parts) == 1:
+            item = (body or {}).get("item_id", "")
+            return self.json(201, dict(self.download_record(item), state="preparing", sha256=""))
+        if len(parts) >= 2 and method == "DELETE":
+            return self.send(204, b"")
+        if method == "GET" and len(parts) == 2:
+            return self.json(200, self.download_record(parts[1][3:]))
+        if method == "GET" and len(parts) == 3 and parts[2] == "manifest":
+            item = parts[1][3:]
+            d = f"/api/v1/downloads/{parts[1]}/assets"
+            kind = titles.get(item, ("movie",))[0]
+            return self.json(200, {"download_id": parts[1], "revision": "r1", "server_id": "standin", "profile_id": "standin", "mode": "original",
+                                   "item": {"id": item, "kind": kind, "title": "", "duration_ms": 12000, "container": "mov,mp4,m4a,3gp,3g2,mj2", "streams": []},
+                                   "assets": [{"id": "media", "role": "media", "url": d + "/media", "media_type": "video/mp4",
+                                               "size": len(sample), "sha256": hashlib.sha256(sample).hexdigest()},
+                                              {"id": "poster", "role": "poster", "url": d + "/poster", "media_type": "image/png", "size": 0, "sha256": ""}],
+                                   "unavailable": []})
+        if method in ("GET", "HEAD") and len(parts) == 4 and parts[2] == "assets":
+            if parts[3] == "poster": return self.send(200, png("dl" + parts[1], 200, 300), "image/png")
+            return self.media()
+        return self.json(404, {"error": "unknown download"})
+
+    def download_record(self, item):
+        return {"id": "dl-" + item, "item_id": item, "file_id": 1, "state": "ready", "reason_code": "", "revision": "r1",
+                "sha256": hashlib.sha256(sample).hexdigest(), "size": len(sample), "created_at": int(time.time())}
 
     def media(self):
         size = len(sample)
