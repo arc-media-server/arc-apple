@@ -79,7 +79,7 @@ struct MobileTabs: View {
                 .presentationDetents([.medium, .large])
         }
         .fullScreenCover(item: Binding(get: { browse.playing }, set: { browse.playing = $0 })) { request in
-            MobilePlayerScreen(request: request).environment(browse)
+            MobilePrerollGate(request: request) { MobilePlayerScreen(request: request) }.environment(browse)
         }
         .overlay {
             if browse.playing == nil, let notice = browse.together.notice ?? browse.notice { MobileNotice(text: notice) }
