@@ -29,6 +29,8 @@ final class Browse {
     private(set) var queuesUsable = false
     /// Add to Playlist's list is open for this title, over the pages.
     var addingToPlaylist: Item?
+    /// The Download screen is open for a show, a season, an episode or a film (iPhone and iPad).
+    var downloading: DownloadRequest?
     /// A short note at the top of the screen ("Added “Heat” to Movie Night"), gone after a moment.
     private(set) var notice: String?
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
@@ -56,6 +58,34 @@ final class Browse {
         noticeTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(3))
             if !Task.isCancelled { self?.notice = nil }
+        }
+    }
+}
+
+/// What the Download screen opens on: a show (all of it, one season, or one episode chosen) or a
+/// single film.
+struct DownloadRequest: Identifiable {
+    let id = UUID()
+    /// The show, or the film (or an episode that doesn't name its show) on its own.
+    let item: Item
+    /// From a season's menu: that season chosen.
+    var season: Int?
+    /// From an episode: only that episode chosen.
+    var episodeId: String?
+
+    init(show: Item, season: Int? = nil) {
+        item = show
+        self.season = season
+    }
+
+    /// An episode opens its show's screen with just it chosen; a film opens on its own.
+    init(title: Item) {
+        if let show = title.showOfEpisode {
+            item = show
+            season = title.seasonNumber
+            episodeId = title.id
+        } else {
+            item = title
         }
     }
 }

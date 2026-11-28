@@ -165,10 +165,10 @@ enum OfflineText {
     }
 }
 
-/// Download for a film's or episode's menu (and the film's page): Download, then Cancel Download
-/// while it's fetched, or Remove Download once it's on the device.
+/// Download for a film's or episode's menu (and the film's page): Download (which opens the
+/// Download screen), then Cancel Download while it's fetched, or Remove Download once it's on
+/// the device.
 struct DownloadAction: View {
-    @Environment(AppModel.self) private var app
     @Environment(Browse.self) private var browse
     @Environment(DownloadManager.self) private var downloads
     let item: Item
@@ -197,31 +197,8 @@ struct DownloadAction: View {
         }
     }
 
-    private func start() { Self.begin(item, app: app, browse: browse, downloads: downloads) }
-
-    /// Starts downloading `item`, reading its files first when a list left them out.
-    static func begin(_ item: Item, app: AppModel, browse: Browse, downloads: DownloadManager) {
-        if let file = file(item) {
-            downloads.start(item, file: file)
-            browse.note(L("downloads.started", item.title))
-            return
-        }
-        guard let api = app.api else { return }
-        Task {
-            do {
-                let full = try await api.item(item.id)
-                guard let file = file(full) else {
-                    browse.note(L("downloads.failed_unsupported"))
-                    return
-                }
-                downloads.start(full, file: file)
-                browse.note(L("downloads.started", full.title))
-            } catch {
-                ArcLogApp.warn("download: the title's files couldn't be read (\(type(of: error)))")
-                browse.note(L("common.unreachable"))
-            }
-        }
-    }
+    /// Opens the Download screen: an episode's show with just it chosen, or the film.
+    private func start() { browse.downloading = DownloadRequest(title: item) }
 
     /// Download is offered for it: the profile may download and it's a film or episode on disk.
     static func offered(_ item: Item, _ downloads: DownloadManager) -> Bool {
@@ -239,9 +216,9 @@ struct DownloadAction: View {
 }
 
 /// An episode row's download mark, as Plex's: a download button, a ring filling while it's
-/// fetched, then a tick. Holding the row gives Cancel or Remove Download.
+/// fetched, then a tick. The button opens the Download screen with this episode chosen; holding
+/// the row gives Cancel or Remove Download.
 struct DownloadMark: View {
-    @Environment(AppModel.self) private var app
     @Environment(Browse.self) private var browse
     @Environment(DownloadManager.self) private var downloads
     let item: Item
@@ -269,7 +246,7 @@ struct DownloadMark: View {
             .accessibilityElement()
             .accessibilityLabel(Text(OfflineText.status(held)))
         } else if DownloadAction.offered(item, downloads) {
-            Button { DownloadAction.begin(item, app: app, browse: browse, downloads: downloads) } label: {
+            Button { browse.downloading = DownloadRequest(title: item) } label: {
                 Image(systemName: "arrow.down.circle")
                     .font(.system(size: 22))
                     .foregroundStyle(ArcColor.muted)

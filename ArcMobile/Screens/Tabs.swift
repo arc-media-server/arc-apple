@@ -85,6 +85,12 @@ struct MobileTabs: View {
                 .environment(browse)
                 .presentationDetents([.medium, .large])
         }
+        // The Download screen, from a Download button anywhere.
+        .sheet(item: Binding(get: { browse.playing == nil ? browse.downloading : nil }, set: { browse.downloading = $0 })) { request in
+            MobileDownloadSheet(request: request)
+                .environment(browse)
+                .presentationDetents(request.item.isSeries ? [.large] : [.medium, .large])
+        }
         .fullScreenCover(item: Binding(get: { browse.playing }, set: { browse.playing = $0 })) { request in
             MobilePrerollGate(request: request) { MobilePlayerScreen(request: request) }.environment(browse)
         }
