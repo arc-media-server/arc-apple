@@ -59,6 +59,10 @@ public struct DownloadRecord: Codable, Sendable, Hashable, Identifiable {
     /// original or converted; a converted one names its preset.
     @Default<Defaults.Empty> public var mode: String
     public var quality: String?
+    /// How far the server has got making a converted copy, 0–99 while preparing (99 while it
+    /// checks the file), 100 once ready. Absent for originals, queued or failed work and older
+    /// servers.
+    public var progressPercent: Int?
 
     public var ready: Bool { state == "ready" }
     public var failed: Bool { state == "failed" }
@@ -251,6 +255,12 @@ public enum DownloadPolling {
         let steps: [Double] = [1, 2, 3, 5, 8, 13, 20]
         return attempt < steps.count ? steps[max(0, attempt)] : 30
     }
+
+    /// While the server reports a conversion's progress, ask often enough for the bar to move
+    /// (at most every 5 seconds).
+    public static func delay(attempt: Int, converting: Bool) -> Double {
+        converting ? min(5, delay(attempt: attempt)) : delay(attempt: attempt)
+    }
 }
 
 /// A title kept on this device, with what's needed to list and play it offline.
@@ -287,6 +297,8 @@ public struct OfflineTitle: Codable, Sendable, Hashable, Identifiable {
     /// The file names (in the downloads folder) once fetched.
     public var mediaFile: String?
     public var posterFile: String?
+    /// How far the server has got making a converted copy (0–100), while it's being made.
+    public var convertPercent: Int?
     /// Why it stopped, as a reason the screen can put in words.
     public var problem: String?
     /// Where it was left off on this device (offline watch state stays here).
@@ -320,6 +332,12 @@ public struct OfflineTitle: Codable, Sendable, Hashable, Identifiable {
     public var fraction: Double {
         guard size > 0 else { return 0 }
         return min(1, Double(received) / Double(size))
+    }
+
+    /// How far the server has got making the copy, 0 to 1, while it's being made and says so.
+    public var convertFraction: Double? {
+        guard phase == .preparing, let p = convertPercent else { return nil }
+        return Double(min(100, max(0, p))) / 100
     }
 
     public var isEpisode: Bool { kind == "episode" }

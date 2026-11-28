@@ -1,6 +1,7 @@
 # Download quality on iPhone and iPad
 
-Uses the server's new converted downloads (arc-media-server#546). On a server that offers them,
+Uses the server's new converted downloads (arc-media-server#546) and their conversion progress
+(arc-media-server#547). On a server that offers them,
 the Download screen asks for a quality: the Original, or a smaller copy the server makes first.
 Builds on the one Download screen (`2026-11-28-ios-download-screen.md`, arc-apple#64).
 
@@ -20,8 +21,14 @@ Builds on the one Download screen (`2026-11-28-ios-download-screen.md`, arc-appl
       made first, which can take a while.
 - **The last quality chosen is offered first next time**, on this device. If the server no
   longer has it, the screen falls back to Original.
-- **While the server makes a copy**, Downloads says "Converting to 720p…". Once it's down, it
-  says "Downloaded · 720p · 1.1 GB".
+- **While the server makes a copy**, Downloads says "Converting to 720p · 42%" with a grey bar,
+  from the record's `progress_percent`. An episode's download ring fills with it too.
+  - The app asks every 5 seconds while a percentage comes back, rather than backing off to 30.
+  - The percentage stops at 99% while the server checks the file. Then the bar restarts for
+    the transfer, in white, as "Downloading · 0%".
+  - With no percentage (a server before #547, or work still queued there), it says
+    "Converting to 720p…".
+  - Once it's down, it says "Downloaded · 720p · 1.1 GB".
 - **When a copy can't be made**, the row says why, in words:
   - the server can't convert right now;
   - it's out of room for copies;
@@ -56,12 +63,13 @@ Builds on the one Download screen (`2026-11-28-ios-download-screen.md`, arc-appl
 
 ## Checks
 
-- `swift test --package-path ArcKit`: 110 tests, 1 skipped, 0 failures. New tests cover:
+- `swift test --package-path ArcKit`: 111 tests, 1 skipped, 0 failures. New tests cover:
   - the converted request body;
   - reading capabilities with and without presets;
   - which presets are offered for a source's height;
   - the size estimate;
-  - an index saved before quality existed.
+  - an index saved before quality existed;
+  - reading `progress_percent`, the faster polling while converting, and `convertFraction`.
 - Every `L()` key exists, none is repeated (checked with a script), and the stand-in still
   parses.
 - The macOS build and the iPhone walk: not run. The owner runs the build. The app wasn't
@@ -71,8 +79,9 @@ Builds on the one Download screen (`2026-11-28-ios-download-screen.md`, arc-appl
 
 ## Limits
 
-- No progress while the server converts: the API has no percentage, so it says Converting…
-  until the copy is ready. The app polls with backoff, at most every 30 seconds.
+- Converting and fetching are two bars one after the other, not one combined bar, because the
+  server's percentage is of the conversion alone.
+- A server restart starts a conversion again from 0%, as the server's note says.
 - A converted copy's separate caption files (SRT/WebVTT) aren't fetched yet; that's the same as
   for originals.
 - Episodes' Original size isn't shown, because season lists don't carry files.

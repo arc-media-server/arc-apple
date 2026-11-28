@@ -71,7 +71,9 @@ struct MobileDownloadsScreen: View {
                         Text(line).font(.subheadline).foregroundStyle(ArcColor.muted).lineLimit(1)
                     }
                     Text(OfflineText.status(title)).font(.footnote).foregroundStyle(title.phase == .failed ? ArcColor.error : ArcColor.muted)
-                    if title.phase == .downloading || title.phase == .paused {
+                    if let converting = title.convertFraction {
+                        ProgressView(value: converting).tint(ArcColor.muted)
+                    } else if title.phase == .downloading || title.phase == .paused {
                         ProgressView(value: title.fraction).tint(ArcColor.foreground)
                     }
                 }
@@ -161,7 +163,9 @@ enum OfflineText {
     static func status(_ t: OfflineTitle) -> String {
         switch t.phase {
         // A converted copy is made first, which can take a while.
-        case .preparing: return t.quality.map { L("downloads.converting", $0) } ?? L("downloads.preparing")
+        case .preparing:
+            guard let quality = t.quality else { return L("downloads.preparing") }
+            return t.convertPercent.map { L("downloads.converting_percent", quality, min(99, $0)) } ?? L("downloads.converting", quality)
         case .queued: return L("downloads.waiting")
         case .downloading: return L("downloads.progress", Int(t.fraction * 100), size(t.size))
         case .paused: return L("downloads.paused", Int(t.fraction * 100))
@@ -254,7 +258,7 @@ struct DownloadMark: View {
                 default:
                     ZStack {
                         Circle().stroke(ArcColor.surface3, lineWidth: 2.5)
-                        Circle().trim(from: 0, to: max(0.03, held.fraction))
+                        Circle().trim(from: 0, to: max(0.03, held.convertFraction ?? held.fraction))
                             .stroke(ArcColor.foreground, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }

@@ -187,4 +187,25 @@ final class DownloadsTests: XCTestCase {
         let index = try JSONDecoder().decode(OfflineIndex.self, from: Data(old.utf8))
         XCTAssertNil(index.titles[0].quality)
     }
+
+    func testConversionProgress() async throws {
+        answer(200, #"{"id":"d2","state":"preparing","mode":"converted","quality":"720p","progress_percent":42}"#)
+        answer(200, #"{"id":"d3","state":"preparing"}"#)
+        let converting = try await api.download("d2")
+        XCTAssertEqual(converting.progressPercent, 42)
+        // An original, queued work or an older server: no percentage.
+        let original = try await api.download("d3")
+        XCTAssertNil(original.progressPercent)
+
+        XCTAssertEqual(DownloadPolling.delay(attempt: 50, converting: true), 5)
+        XCTAssertEqual(DownloadPolling.delay(attempt: 0, converting: true), 1)
+        XCTAssertEqual(DownloadPolling.delay(attempt: 50, converting: false), 30)
+
+        var title = OfflineTitle(id: "1", server: "s", profileId: "p", itemId: "m", fileId: 1, title: "Heat", kind: "movie", quality: "720p")
+        XCTAssertNil(title.convertFraction)
+        title.convertPercent = 42
+        XCTAssertEqual(title.convertFraction, 0.42)
+        title.phase = .downloading
+        XCTAssertNil(title.convertFraction)
+    }
 }

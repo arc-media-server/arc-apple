@@ -310,6 +310,14 @@ final class DownloadManager {
 
     private func current(_ id: String) -> OfflineTitle? { index.titles.first { $0.id == id } }
 
+    /// Keeps the conversion's percentage while the server makes the copy (saved only when it
+    /// moves); cleared once it's ready.
+    private func noteProgress(_ id: String, _ record: DownloadRecord) {
+        let percent = record.ready ? nil : record.progressPercent
+        guard current(id)?.convertPercent != percent else { return }
+        change(id) { $0.convertPercent = percent }
+    }
+
     /// Registers the download with the server (once: the same key answers with the same record)
     /// and waits for it to be prepared.
     private func prepare(_ id: String, _ api: ArcAPI) async throws {
@@ -328,15 +336,17 @@ final class DownloadManager {
                 change(id) { $0.downloadId = record.id }
             }
             var attempt = 0
+            noteProgress(id, record)
             while !record.ready {
                 if record.failed {
                     try? await api.releaseDownload(record.id)
                     change(id) { $0.downloadId = nil }
                     throw Stop.failed(record.reasonCode.isEmpty ? "prepare_failed" : record.reasonCode)
                 }
-                try await Task.sleep(for: .seconds(DownloadPolling.delay(attempt: attempt)))
+                try await Task.sleep(for: .seconds(DownloadPolling.delay(attempt: attempt, converting: record.progressPercent != nil)))
                 attempt += 1
                 record = try await api.download(record.id)
+                noteProgress(id, record)
             }
         } catch let error as APIError {
             throw Self.stop(error)
@@ -469,6 +479,7 @@ final class DownloadManager {
         change(id) {
             $0.downloadId = nil
             $0.revision = nil
+            $0.convertPercent = nil
             $0.received = 0
             $0.phase = .preparing
         }
