@@ -208,4 +208,14 @@ final class DownloadsTests: XCTestCase {
         title.phase = .downloading
         XCTAssertNil(title.convertFraction)
     }
+
+    /// The answer of a server with converted downloads (arc-media-server main, 28 November), as
+    /// its own test printed it.
+    func testARealServersCapabilities() throws {
+        let raw = #"{"api_version":1,"features":{"browse":{"supported":true,"available":true,"allowed":true},"downloads_converted":{"supported":true,"available":true,"allowed":true},"downloads_original":{"supported":true,"available":true,"allowed":true},"downloads_preparation":{"supported":true,"available":true,"allowed":true},"transcoding":{"supported":true,"available":false,"allowed":true}},"download_qualities":[{"id":"1080p","max_height":1080,"video_kbps":8000},{"id":"720p","max_height":720,"video_kbps":4000},{"id":"480p","max_height":480,"video_kbps":1500}]}"#
+        let caps = try ArcJSON.decoder.decode(Capabilities.self, from: Data(raw.utf8))
+        XCTAssertTrue(caps.usable("downloads_original"))
+        XCTAssertTrue(caps.usable("downloads_converted"))
+        XCTAssertEqual(caps.downloadQualities.map(\.id), ["1080p", "720p", "480p"])
+    }
 }
