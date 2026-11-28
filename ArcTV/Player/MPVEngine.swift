@@ -37,6 +37,7 @@ final class MPVEngine: PlaybackEngine {
 
     var view: UIView { surface }
     var isPlaying: Bool { !paused }
+    var pictureLayer: PictureLayer? { .frames(surface.displayLayer) }
 
     func load(_ url: URL, headers: [String: String], startSeconds: Double) {
         stopCore()

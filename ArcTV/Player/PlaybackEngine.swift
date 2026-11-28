@@ -44,11 +44,23 @@ protocol PlaybackEngine: AnyObject {
     func setZoom(_ on: Bool)
     /// What it's really doing, for Playback Info: read about once a second while that's showing.
     var stats: EngineStats { get }
+    /// The layer it draws into, for Picture in Picture on iPhone and iPad.
+    var pictureLayer: PictureLayer? { get }
+    /// The picture is on another screen (AirPlay to an Apple TV), not on this one.
+    var playingElsewhere: Bool { get }
 }
 
 extension PlaybackEngine {
     func prepareDisplay(_ hint: DisplayHint?) {}
     var stats: EngineStats { EngineStats() }
+    var pictureLayer: PictureLayer? { nil }
+    var playingElsewhere: Bool { false }
+}
+
+/// Where an engine's picture is drawn: Apple's player layer, or a layer of frames (mpv's).
+enum PictureLayer {
+    case player(AVPlayerLayer)
+    case frames(AVSampleBufferDisplayLayer)
 }
 
 /// A stream's picture as the TV's Match Content needs it: its dynamic range and frame rate.
