@@ -95,6 +95,11 @@ both walks and the screenshots.
   (screenshots in `2026-11-28-iphone-ipad/`). The Apple TV walk still stops at its Search keyboard
   step ("Expected to focus the D key"), as it did on main before this change; its other screens are
   unchanged.
+- Run 46170027608, after the Libraries menu, the Watchlist tab and the title page's fade: both apps
+  build and the iPhone walk-through passes. Its screenshots replace m10 (the fade), m12 (the
+  Libraries menu, with no More button in the tab bar) and add m14a (the Watchlist tab).
+  (Run 46167921556's iPhone walk timed out taking its first screenshot, before any of these
+  screens; the same code walked cleanly on the runs either side of it.)
 - Not walked: the iPad layout (sidebar), which uses the same screens by size class.
 - Not checked: anything on a real iPhone or iPad (playback, audio, HDR, rotation, Control Center).
   No device was available.
