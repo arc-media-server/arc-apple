@@ -76,6 +76,25 @@ final class MobileWalkThrough: XCTestCase {
             press(film)
             pause(4)
             shot("m10-film-page")
+            // Its trailers and extras, under the cast; one plays in its own player, then closes.
+            app.swipeUp()
+            pause(2)
+            shot("m10a-film-extras")
+            let trailer = app.buttons["details.extra"].firstMatch
+            if trailer.waitForExistence(timeout: 3) {
+                press(trailer)
+                pause(4)
+                shot("m10b-extra-player")
+                let closeExtra = app.buttons["extra.close"]
+                if !closeExtra.isHittable { app.tap(); pause(1) }
+                if closeExtra.exists { press(closeExtra) }
+                pause(2)
+                XCUIDevice.shared.orientation = .portrait
+                pause(1)
+            }
+            app.swipeDown()
+            app.swipeDown()
+            pause(1)
             let play = app.buttons["details.play"]
             if play.waitForExistence(timeout: 3) {
                 press(play)
