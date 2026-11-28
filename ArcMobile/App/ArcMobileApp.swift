@@ -23,6 +23,7 @@ struct ArcMobileApp: App {
 /// One screen at a time, as on Apple TV: the server, signing in, who's watching, then the tabs.
 struct MobileRoot: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -36,6 +37,8 @@ struct MobileRoot: View {
             }
         }
         .task { await app.launch() }
+        // Keep the app's recent events (Send logs) when it goes to the background, as the Apple TV does.
+        .onChange(of: scenePhase) { _, phase in if phase == .background { DeviceLogs.shared.flush() } }
         .onOpenURL { url in
             if let link = Shared.link(url) { app.pendingLink = link }
         }

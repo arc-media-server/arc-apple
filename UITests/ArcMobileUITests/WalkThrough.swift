@@ -170,6 +170,10 @@ final class MobileWalkThrough: XCTestCase {
             tap(settings)
             pause(3)
             shot("m16-settings")
+            // Further down: Send logs, as on the Apple TV.
+            app.swipeUp()
+            pause(1)
+            shot("m16a-settings-send-logs")
             tap(app.buttons["settings.done"])
             pause(1)
         }
