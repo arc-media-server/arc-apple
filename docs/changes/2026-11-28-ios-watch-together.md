@@ -45,11 +45,14 @@ TV's `WatchTogetherModel`, now shared by both apps; only the screens are new.
 
 ## Checks
 
-- The macOS build and the iPhone simulator walk-through run on this PR's `[build]` run:
-  - Home's Watch Together row (m18);
+- `swift test --package-path ArcKit`: 97 tests passed (1 skipped).
+- Build run 46168091139: both apps built. The iPhone walk-through passed, with screenshots in
+  `2026-11-28-ios-watch-together/`:
+  - Home's Watch Together row under Continue Watching (m18);
   - the host's lobby (m19);
-  - the invite sheet (m20).
-  The stand-in has a room this profile hosts and one it was invited to.
+  - the invite sheet from a film's menu (m20).
+  The stand-in has a room this profile hosts and one it was invited to. The Apple TV walk stops at
+  its Search keyboard step, as before this change.
 - Not tried:
   - two devices in one room;
   - a guest's lobby on iPhone;
