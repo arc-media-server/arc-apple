@@ -30,6 +30,8 @@ struct MobileDetailsScreen: View {
     /// The title's theme tune, played once per visit (not again on coming back from the player).
     @State private var theme = ThemeMusic()
     @State private var themePlayed = false
+    /// Scrolled past the artwork at the top.
+    @State private var pastArtwork = false
 
     private var shown: Item { item ?? initial }
     private var wide: Bool { sizeClass == .regular }
@@ -66,8 +68,17 @@ struct MobileDetailsScreen: View {
             .padding(.bottom, 32)
         }
         .ignoresSafeArea(edges: .top)
+        // Past the artwork: the bar's title, and iOS's blur under the bar so its buttons stay
+        // clear over the page. Over the artwork, neither (the logo is the title there, and the
+        // blur cut the picture off with a band), as Apple's TV app.
+        .onScrollGeometryChange(for: Bool.self) { geo in
+            geo.contentOffset.y + geo.contentInsets.top > geo.containerSize.width * (wide ? 9.0 / 21.0 : 0.75) - 60
+        } action: { _, past in
+            pastArtwork = past
+        }
+        .barBlur(hidden: !pastArtwork)
         .background(PageWash(colors: wash))
-        .navigationTitle(shown.title)
+        .navigationTitle(pastArtwork ? shown.title : "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
@@ -463,5 +474,21 @@ struct MobileEpisodeRow: View {
             // Download beside it, as Plex's episode lists (beside the button, not inside it).
             DownloadMark(item: episode)
         }
+    }
+}
+
+private extension View {
+    /// iOS 26 blurs the page under the navigation bar; over a title's artwork that cut the
+    /// picture off with a band.
+    @ViewBuilder func barBlur(hidden: Bool) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            scrollEdgeEffectHidden(hidden, for: .top)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }
