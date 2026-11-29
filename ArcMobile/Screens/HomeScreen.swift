@@ -77,7 +77,10 @@ struct HomeLogo: ViewModifier {
     }
 
     private var logo: some View {
-        ArcWordmark(height: 22)
+        // fixedSize: the bar offers its items little width, which shrank the logo to a third of
+        // its height; this keeps it the size asked for.
+        ArcWordmark(height: 24)
+            .fixedSize()
             .accessibilityIdentifier("home.logo")
     }
 }
