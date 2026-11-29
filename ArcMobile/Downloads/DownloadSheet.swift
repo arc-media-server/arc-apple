@@ -8,7 +8,7 @@ import SwiftUI
 /// choices for all of it, what's unwatched, or none. Episodes already on the device show how far
 /// they've got and aren't chosen again; episodes not on disk are shown dimmed. It opens with
 /// what was asked for chosen: the unwatched episodes (a show's page), a season (its ⋯) or one
-/// episode (its download button or menu).
+/// episode (Download in its menu).
 ///
 /// When the server converts downloads, a Quality choice comes first: Original, or a smaller copy
 /// (1080p, 720p, 480p) with about how big it'll be. The last choice is offered first next time.
@@ -114,7 +114,7 @@ struct MobileDownloadSheet: View {
 
     /// Original or a smaller copy, when the server converts downloads (Plex's Download Quality).
     /// Original or a smaller copy, when the server converts downloads (Plex's Download Quality).
-    /// When it doesn't, the row still shows Original and says why there's nothing smaller.
+    /// When it has them but can't make them now, the row shows Original and says why.
     @ViewBuilder private var qualitySection: some View {
         if !downloads.qualities.isEmpty {
             Section {
@@ -131,12 +131,14 @@ struct MobileDownloadSheet: View {
                 Text(quality == nil ? L("downloads.quality_original_footer") : L("downloads.quality_converted_footer"))
             }
             .listRowBackground(ArcColor.surface2)
-        } else {
+        } else if downloads.smaller == .unavailable {
+            // The server has smaller copies but can't make them now: say so, for whoever looks
+            // after it. A server without them just downloads originals, with no Quality row.
             Section {
                 LabeledContent(L("downloads.quality"), value: qualityLabel(nil))
                     .accessibilityIdentifier("download-sheet.quality")
             } footer: {
-                Text(downloads.smaller == .unavailable ? L("downloads.quality_only_unavailable") : L("downloads.quality_only_unsupported"))
+                Text(L("downloads.quality_only_unavailable"))
             }
             .listRowBackground(ArcColor.surface2)
         }
