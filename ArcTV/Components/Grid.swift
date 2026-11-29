@@ -24,6 +24,11 @@ struct TitleGrid: View {
             }
         }
         .onChange(of: target) { _, new in if let new { focused = new } }
+        // Back to the title last opened, or the first title when its place is chosen.
+        .pageFocus($focused) { last in
+            if let last, items.contains(where: { $0.id == last }) { return last }
+            return items.first?.id
+        }
     }
 }
 

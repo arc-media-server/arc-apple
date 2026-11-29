@@ -98,6 +98,17 @@ struct DetailsView: View {
                     .padding(.bottom, 60)
                 }
                 .defaultFocus($focused, Self.playKey)
+                // Back from a page opened here (an actor, More Like This, an extra's player): the
+                // focus goes back to what opened it. An episode no longer in the season showing
+                // goes back to Play.
+                .pageFocus($focused) { last in
+                    guard let last else { return nil }
+                    if last.hasPrefix("ep|") {
+                        let id = String(last.dropFirst(3))
+                        guard seasons.indices.contains(season), seasons[season].episodes.contains(where: { $0.id == id }) else { return Self.playKey }
+                    }
+                    return last
+                }
                 // Opened from an episode's card: along to it in its row, then the focus onto it,
                 // which brings the episodes up as Down from Play does.
                 .onChange(of: landing) { _, id in

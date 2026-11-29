@@ -31,6 +31,8 @@ struct SearchView: View {
             .padding(.vertical, 40)
         }
         .searchable(text: $text, prompt: L("search.prompt"))
+        // Back from a result: on it again (choosing Search starts at the keyboard, as tvOS's).
+        .pageFocus($focused, takesHandOver: false) { $0 }
         .task(id: text) { await search() }
     }
 
