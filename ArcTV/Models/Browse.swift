@@ -41,6 +41,23 @@ final class Browse {
     func play(_ request: PlayRequest) { playing = request }
     func changed() { changes += 1 }
 
+    /// A title action (Watched, the Watchlist, a rating): done on Arc, then the pages read again.
+    /// Shared by the title menus and the iPhone's title page buttons.
+    func act(_ app: AppModel, _ what: String, _ call: @escaping (ArcAPI) async throws -> Void) {
+        guard let api = app.api else { return }
+        Task {
+            do {
+                try await call(api)
+                ArcLogApp.debug("title action done: \(what)")
+                changed()
+            } catch let error as APIError where error.status == 401 {
+                app.tokenRefused()
+            } catch {
+                ArcLogApp.warn("title action \(what) failed: \(type(of: error))")
+            }
+        }
+    }
+
     /// Reads the queue Arc has for this Apple TV and profile (Home, after playing).
     func refreshQueue(_ api: ArcAPI) async {
         queuesUsable = await queues.supported(api)
