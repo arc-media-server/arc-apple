@@ -131,6 +131,17 @@ iPhone or iPad as the destination (turn on Developer Mode on the device when iOS
 works as on the TV: a code to enter in Link a Device, or **Open Link a Device** on the phone itself
 if you're signed in to Arc's web app there.
 
+<table>
+  <tr>
+    <td width="25%"><img src="docs/screenshots/iphone-home.jpg" alt="Home on iPhone: Continue Watching, Watch Together and the Watchlist"></td>
+    <td width="25%"><img src="docs/screenshots/iphone-show.jpg" alt="The Last of Us on iPhone, with its episodes"></td>
+    <td width="25%"><img src="docs/screenshots/iphone-film.jpg" alt="Blade Runner 2049's page on iPhone"></td>
+    <td width="25%"><img src="docs/screenshots/iphone-library.jpg" alt="Browsing the Movies library on iPhone"></td>
+  </tr>
+</table>
+
+<sub>From the iOS simulator. Artwork and details from TMDB. Films and shows belong to their owners; Arc doesn't include any media.</sub>
+
 ## For developers
 
 You need a Mac with Xcode 16 or newer (Xcode 26 for tvOS 26's Liquid Glass) and XcodeGen.
