@@ -447,6 +447,7 @@
 "mobile.pip_playing" = "Playing in Picture in Picture";
 "mobile.airplay" = "AirPlay";
 "mobile.airplay_playing" = "Playing with AirPlay";
+"mobile.airplay_failed" = "This can’t be played with AirPlay. Choose iPhone or iPad in AirPlay, then play it again.";
 
 /* Downloads on iPhone and iPad */
 "downloads.title" = "Downloads";
