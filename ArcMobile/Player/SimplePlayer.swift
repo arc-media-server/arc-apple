@@ -21,7 +21,8 @@ struct MobileExtraPlayer: View {
 /// A player with just the basics, full screen: a tap shows or hides close, play/pause, back and
 /// forward 10 seconds and the time line, which hide by themselves while it plays. It closes at
 /// its end. For extras and for downloads watched on this device; titles streamed from Arc use
-/// MobilePlayerScreen.
+/// MobilePlayerScreen. It has iOS's AirPlay button too, as that player does: choosing an Apple TV
+/// while mpv plays moves to Apple's player at the same place, since only it sends the video.
 struct MobileSimplePlayer: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
@@ -39,6 +40,10 @@ struct MobileSimplePlayer: View {
     @State private var playing = true
     @State private var hide: Task<Void, Never>?
     @State private var ended = false
+    /// The video is playing on an Apple TV (AirPlay): the picture here is empty.
+    @State private var elsewhere = false
+    /// Apple's player took over for AirPlay: if it can't play the file, say why.
+    @State private var forAirPlay = false
 
     init(title: String, subtitle: String, durationMs: Int64, startSeconds: Double = 0, engine: @autoclosure () -> PlaybackEngine,
          source: @escaping () async throws -> URL, closed: @escaping (Double) -> Void = { _ in }) {
@@ -54,7 +59,17 @@ struct MobileSimplePlayer: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            MobileEngineSurface(engine: engine).ignoresSafeArea()
+            MobileEngineSurface(engine: engine)
+                .id(ObjectIdentifier(engine))
+                .ignoresSafeArea()
+            if elsewhere {
+                VStack(spacing: 12) {
+                    Image(systemName: "airplayvideo").font(.system(size: 44, weight: .light))
+                    Text(L("mobile.airplay_playing")).font(.subheadline)
+                }
+                .foregroundStyle(ArcColor.muted)
+                .allowsHitTesting(false)
+            }
             Color.clear
                 .contentShape(Rectangle())
                 .ignoresSafeArea()
@@ -77,6 +92,18 @@ struct MobileSimplePlayer: View {
         .persistentSystemOverlays(.hidden)
         .preferredColorScheme(.dark)
         .onAppear(perform: begin)
+        // AirPlay chosen or left: Apple's player takes over from mpv, and the picture here says
+        // where it's playing. (Apple's player says so a moment after the route changes.)
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification).receive(on: RunLoop.main)) { _ in
+            let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+            if outputs.contains(where: { $0.portType == .airPlay }) { useApplePlayer() }
+            Task { @MainActor in
+                for wait in [0.5, 1.5] {
+                    try? await Task.sleep(for: .seconds(wait))
+                    elsewhere = engine.playingElsewhere
+                }
+            }
+        }
         .onDisappear {
             hide?.cancel()
             closed(ended ? 0 : engine.currentSeconds)
@@ -101,6 +128,10 @@ struct MobileSimplePlayer: View {
                     Text(subtitle).font(.subheadline).foregroundStyle(ArcColor.muted).lineLimit(1)
                 }
                 Spacer()
+                AirPlayButton()
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(.black.opacity(0.35)))
+                    .accessibilityLabel(Text(L("mobile.airplay")))
             }
             Spacer()
             HStack(spacing: 56) {
@@ -148,28 +179,48 @@ struct MobileSimplePlayer: View {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         try? AVAudioSession.sharedInstance().setActive(true)
         Orientation.landscapeOnPhone()
+        play(at: startSeconds)
+    }
+
+    /// Loads the source into the engine, from `seconds`.
+    private func play(at seconds: Double) {
         engine.onEvent = { event in
             switch event {
             case .ready:
                 loading = false
+                playing = true
                 show()
             case .ended:
                 ended = true
                 dismiss()
             case .failed(let reason):
-                ArcLogApp.warn("simple player: it didn't play: \(reason)")
-                problem = L("player.failed")
+                ArcLogApp.warn("simple player: it didn't play\(forAirPlay ? " for AirPlay" : ""): \(reason)")
+                problem = L(forAirPlay ? "mobile.airplay_failed" : "player.failed")
             case .waiting: break
             }
         }
         Task {
             do {
-                engine.load(try await source(), headers: [:], startSeconds: startSeconds)
+                engine.load(try await source(), headers: [:], startSeconds: seconds)
             } catch {
                 ArcLogApp.warn("simple player: no address to play: \(type(of: error))")
                 problem = L("player.failed")
             }
         }
+    }
+
+    /// AirPlay sends video only from Apple's player: when mpv is playing, the same place with
+    /// Apple's player (once).
+    private func useApplePlayer() {
+        guard !(engine is AVPlayerEngine), problem == nil, !loading else { return }
+        ArcLogApp.info("simple player: AirPlay chosen, Apple's player takes over from mpv")
+        let at = ended ? 0 : engine.currentSeconds
+        engine.onEvent = nil
+        engine.stop()
+        engine = AVPlayerEngine()
+        forAirPlay = true
+        loading = true
+        play(at: at)
     }
 
     private func toggle() {
