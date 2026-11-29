@@ -135,7 +135,7 @@ if you're signed in to Arc's web app there.
   <tr>
     <td width="25%"><img src="docs/screenshots/iphone-home.jpg" alt="Home on iPhone: Continue Watching, Watch Together and the Watchlist"></td>
     <td width="25%"><img src="docs/screenshots/iphone-show.jpg" alt="The Last of Us on iPhone, with its episodes"></td>
-    <td width="25%"><img src="docs/screenshots/iphone-film.jpg" alt="Blade Runner 2049's page on iPhone"></td>
+    <td width="25%"><img src="docs/screenshots/iphone-film.jpg" alt="Interstellar's page on iPhone, with the buttons under Play"></td>
     <td width="25%"><img src="docs/screenshots/iphone-library.jpg" alt="Browsing the Movies library on iPhone"></td>
   </tr>
 </table>
