@@ -177,6 +177,16 @@ final class MobileWalkThrough: XCTestCase {
                 closeMenu(app, item: "Reverse Order")
                 pause(1)
             }
+            // A second film's page, from the grid: the README's iPhone picture, a different
+            // film from the Apple TV's (Interstellar).
+            let second = app.buttons["Blade Runner 2049"].firstMatch
+            if second.waitForExistence(timeout: 3) && second.isHittable {
+                press(second)
+                pause(4)
+                shot("m13c-film-page-second")
+                back(app)
+                pause(1)
+            }
         }
 
         // The Watchlist, a tab of its own.
