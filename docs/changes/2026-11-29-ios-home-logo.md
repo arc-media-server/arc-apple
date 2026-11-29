@@ -15,7 +15,7 @@ and the title, since the top bar had room.
 
 ## Decisions
 
-- **Both, logo small (22 pt) in the bar and "Home" as the title.** The bar's left side was empty,
+- **Both, logo small (24 pt high) in the bar and "Home" as the title.** The bar's left side was empty,
   so nothing moves down; the title still says where you are. Netflix and Disney+ on iPhone put
   their logo in the same place.
 - **Home only.** The other tabs (Libraries, Watchlist, Downloads, Search) keep a plain bar, as
@@ -24,7 +24,10 @@ and the title, since the top bar had room.
 ## Checks
 
 - `swift test --package-path ArcKit`: passes (no ArcKit change).
-- Not compiled or walked: no macOS run (the owner asked not to for now). Not tried on a device.
+- Screenshots workflow (iPhone, run 46321500945, on a preview branch with the open iPhone PRs):
+  compiles and walks. That run showed the logo far too small (the bar offers its items little
+  width, so the logo shrank to fit); it now keeps its size (`fixedSize`), checked in a second run.
+- Not tried on a device.
 
 ## Logging
 
