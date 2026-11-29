@@ -35,6 +35,9 @@ struct MobileHomeScreen: View {
             }
         }
         .navigationTitle(L("tab.home"))
+        // Arc's logo in the top bar's free left side, opposite the profile, above the Home title
+        // (Android's phone app shows the logo there too).
+        .modifier(HomeLogo())
         .background(PageWash())
         // Read again after playing or a change of watch state, so Continue Watching is current.
         .task(id: browse.changes) { await reload() }
@@ -55,5 +58,26 @@ struct MobileHomeScreen: View {
         await browse.together.refreshRooms(api)
         await browse.refreshQueue(api)
         await model.load(api) { app.tokenRefused() }
+    }
+}
+
+/// Arc's white logo at the top bar's left, without the glass bubble iOS 26 gives bar items (it's a
+/// mark, not a button).
+struct HomeLogo: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.toolbar {
+                ToolbarItem(placement: .topBarLeading) { logo }.sharedBackgroundVisibility(.hidden)
+            }
+        } else {
+            content.toolbar {
+                ToolbarItem(placement: .topBarLeading) { logo }
+            }
+        }
+    }
+
+    private var logo: some View {
+        ArcWordmark(height: 22)
+            .accessibilityIdentifier("home.logo")
     }
 }
