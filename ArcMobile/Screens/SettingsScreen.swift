@@ -1,9 +1,10 @@
 import ArcKit
 import SwiftUI
 
-/// Settings, as an iOS app's own sheet: who's watching at the top, the profile's playback
-/// preferences (the same ones as Arc's Settings on the web and the Apple TV's, so they follow the
-/// profile to every app), the player, the account and server, and About.
+/// Settings, as an iOS app's own sheet: who's watching at the top, the profile's playback and
+/// subtitle preferences (`PreferenceSections`, shared with the Apple TV, so they follow the
+/// profile to every app), this device's player, Watch Together, the profile and server,
+/// troubleshooting and About.
 struct MobileSettingsScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
@@ -30,31 +31,17 @@ struct MobileSettingsScreen: View {
                         }
                     }
                 }
-                Section(L("settings.playback")) {
-                    if let prefs = model.prefs {
-                        Toggle(L("settings.auto_play"), isOn: model.toggle(app, "auto_play", prefs.autoPlay) { $0.autoPlay = $1 })
-                        Toggle(L("settings.auto_skip"), isOn: model.toggle(app, "auto_skip", prefs.autoSkip) { $0.autoSkip = $1 })
-                        Toggle(L("settings.theme_music"), isOn: model.toggle(app, "theme_music", prefs.themeMusic) { $0.themeMusic = $1 })
-                        Toggle(L("settings.hide_spoilers"), isOn: model.toggle(app, "hide_spoilers", prefs.hideSpoilers) { $0.hideSpoilers = $1 })
-                        Toggle(L("settings.show_missing_episodes"), isOn: model.toggle(app, "show_missing_episodes", prefs.showMissingEpisodes) { $0.showMissingEpisodes = $1 })
-                            .disabled(model.savingMissingEpisodes)
-                        Picker(L("settings.subtitles"), selection: Binding(get: { prefs.subtitleMode }, set: { mode in model.save(app, "subtitle_mode", .string(mode)) { $0.subtitleMode = mode } })) {
-                            Text(L("settings.subtitles_last")).tag("")
-                            Text(L("settings.subtitles_foreign")).tag("foreign")
-                            Text(L("settings.subtitles_always")).tag("always")
-                            Text(L("settings.subtitles_manual")).tag("manual")
-                        }
-                        if let problem = model.problem { Text(problem).foregroundStyle(ArcColor.error) }
-                    } else if let problem = model.problem {
-                        Text(problem).foregroundStyle(ArcColor.error)
-                    } else {
-                        ProgressView()
-                    }
-                    // Which player plays: this device's own choice, as on the Apple TV.
+                PreferenceSections(model: model)
+                // Which player plays: this device's own choice, as on the Apple TV.
+                Section {
                     Picker(L("about.player"), selection: $engine) {
                         Text(L("player.engine_mpv")).tag("")
                         Text(L("player.engine_apple")).tag("apple")
                     }
+                } header: {
+                    Text(L("settings.this_device"))
+                } footer: {
+                    Text(L("mobile.player_note"))
                 }
                 Section(L("together.title")) {
                     NavigationLink(L("together.join_with_code")) { MobileJoinCodeScreen { dismiss() } }
@@ -88,6 +75,8 @@ struct MobileSettingsScreen: View {
                     Button(L("diagnostics.send")) { model.sendLogs(app) }
                         .accessibilityIdentifier("send-device-logs")
                         .disabled(model.sendingLogs)
+                } header: {
+                    Text(L("settings.troubleshooting"))
                 } footer: {
                     Text(model.logStatus ?? L("diagnostics.note"))
                 }
@@ -104,7 +93,8 @@ struct MobileSettingsScreen: View {
                     Button(L("mobile.done")) { dismiss() }.accessibilityIdentifier("settings.done")
                 }
             }
-            .confirmationDialog(L("settings.sign_out_title"), isPresented: $confirmSignOut, titleVisibility: .visible) {
+            .confirmationDialog(L(UIDevice.current.userInterfaceIdiom == .pad ? "mobile.sign_out_title_pad" : "mobile.sign_out_title_phone"),
+                                isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button(L("profiles.sign_out"), role: .destructive) {
                     dismiss()
                     Task { await app.signOut() }

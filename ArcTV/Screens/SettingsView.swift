@@ -2,9 +2,10 @@ import ArcKit
 import SwiftUI
 
 /// Settings, laid out as tvOS's own: the profile on the left where Settings shows its icon, the
-/// list on the right. The profile's playback preferences (the same ones as Arc's Settings on the
-/// web, so they follow the profile to every app), Watch Together, the profile and server, and
-/// About (versions, the data sources and the open source licences).
+/// list on the right. The profile's playback and subtitle preferences (`PreferenceSections`, the
+/// same ones as Arc's Settings on the web, so they follow the profile to every app), Watch
+/// Together, the profile and server, troubleshooting, and About (versions, the data sources and
+/// the open source licences).
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(Browse.self) private var browse
@@ -23,29 +24,7 @@ struct SettingsView: View {
             }
         } rows: {
             List {
-                Section(L("settings.playback")) {
-                    if let prefs = model.prefs {
-                        Toggle(L("settings.auto_play"), isOn: model.toggle(app, "auto_play", prefs.autoPlay) { $0.autoPlay = $1 })
-                        Toggle(L("settings.auto_skip"), isOn: model.toggle(app, "auto_skip", prefs.autoSkip) { $0.autoSkip = $1 })
-                        Toggle(L("settings.theme_music"), isOn: model.toggle(app, "theme_music", prefs.themeMusic) { $0.themeMusic = $1 })
-                        Toggle(L("settings.hide_spoilers"), isOn: model.toggle(app, "hide_spoilers", prefs.hideSpoilers) { $0.hideSpoilers = $1 })
-                        Toggle(L("settings.show_missing_episodes"), isOn: model.toggle(app, "show_missing_episodes", prefs.showMissingEpisodes) { $0.showMissingEpisodes = $1 })
-                            .disabled(model.savingMissingEpisodes)
-                        Picker(L("settings.subtitles"), selection: Binding(get: { prefs.subtitleMode }, set: { mode in model.save(app, "subtitle_mode", .string(mode)) { $0.subtitleMode = mode } })) {
-                            Text(L("settings.subtitles_last")).tag("")
-                            Text(L("settings.subtitles_foreign")).tag("foreign")
-                            Text(L("settings.subtitles_always")).tag("always")
-                            Text(L("settings.subtitles_manual")).tag("manual")
-                        }
-                        // Its own list, as tvOS's Settings: the choices are too long side by side.
-                        .pickerStyle(.navigationLink)
-                        if let problem = model.problem { Text(problem).foregroundStyle(ArcColor.error) }
-                    } else if let problem = model.problem {
-                        Text(problem).foregroundStyle(ArcColor.error)
-                    } else {
-                        ProgressView()
-                    }
-                }
+                PreferenceSections(model: model)
                 Section(L("together.title")) {
                     Button(L("together.join_with_code")) { browse.together.enteringCode = true }
                 }
@@ -66,15 +45,19 @@ struct SettingsView: View {
                         .disabled(profile.hasPin)
                     }
                     Button(L("settings.switch_profile")) { app.switchProfile() }
-                    Button(L("profiles.sign_out")) { confirmSignOut = true }
                     Button(L("signin.change_server")) { app.changeServer() }
+                    // Last, as Apple's own Settings put it.
+                    Button(L("profiles.sign_out")) { confirmSignOut = true }
                 }
                 Section {
                     Toggle(L("diagnostics.detailed"), isOn: Binding(get: { model.detailedLogs }, set: { model.setDetailedLogs($0) }))
                     Button(L("diagnostics.send")) { model.sendLogs(app) }
                         .accessibilityIdentifier("send-device-logs")
                         .disabled(model.sendingLogs)
-                    Text(model.logStatus ?? L("diagnostics.note")).font(.callout).foregroundStyle(ArcColor.muted)
+                } header: {
+                    Text(L("settings.troubleshooting"))
+                } footer: {
+                    Text(model.logStatus ?? L("diagnostics.note"))
                 }
                 Section {
                     NavigationLink { AboutView() } label: {
