@@ -32,3 +32,11 @@ and the title, since the top bar had room.
 ## Logging
 
 None needed (layout only).
+
+## Pictures
+
+- `docs/changes/2026-11-29-ios-home-logo/home.jpg`: Home with the logo (Screenshots workflow run
+  46322884954).
+- The README's four iPhone pictures (`docs/screenshots/iphone-*.jpg`) are retaken from the same
+  run, which included the open iPhone PRs (#73's title buttons, #70, #71). Merge this one last
+  so the pictures match main.
