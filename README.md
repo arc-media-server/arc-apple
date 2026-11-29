@@ -6,13 +6,14 @@
 </p>
 
 <p align="center">
-  <strong>Arc for Apple TV: your Arc library on tvOS, made for the Siri Remote.</strong>
+  <strong>Arc for Apple: your Arc library on Apple TV, made for the Siri Remote, and on iPhone and iPad.</strong>
 </p>
 
 <p align="center">
   <img alt="Status: alpha" src="https://img.shields.io/badge/status-alpha-0b7d72">
   <img alt="Licence: AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-7fdccd">
   <img alt="tvOS 18 and newer" src="https://img.shields.io/badge/tvOS-18%2B-000000?logo=apple&logoColor=white">
+  <img alt="iOS and iPadOS 18 and newer" src="https://img.shields.io/badge/iOS%20%7C%20iPadOS-18%2B-000000?logo=apple&logoColor=white">
   <img alt="Swift and SwiftUI" src="https://img.shields.io/badge/swift-SwiftUI-F05138?logo=swift&logoColor=white">
   <img alt="Player: mpv" src="https://img.shields.io/badge/player-mpv-555555">
 </p>
