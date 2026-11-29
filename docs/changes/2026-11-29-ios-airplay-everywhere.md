@@ -26,7 +26,7 @@ The owner asked for AirPlay "on the missing areas". Titles streamed from Arc had
 
 ## Checks
 
-- `swift test --package-path ArcKit`: 111 tests, 1 skipped, 0 failures. ArcKit is unchanged.
+- `swift test --package-path ArcKit`: 113 tests, 1 skipped, 0 failures. ArcKit is unchanged.
 - Every `L()` key in the player exists (script).
 - Not run: the macOS build (owner declined for now). Not compiled here (Linux).
 - Not tried on a real iPhone or iPad with an Apple TV. The simulator can't reach AirPlay.
