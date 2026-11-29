@@ -252,9 +252,12 @@ final class MobileWalkThrough: XCTestCase {
             tap(settings)
             pause(3)
             shot("m16-settings")
-            // Further down: Send logs, as on the Apple TV.
+            // Further down: the subtitle style, then Send logs, as on the Apple TV.
             app.swipeUp()
             pause(1)
+            shot("m16b-settings-subtitles")
+            let sendLogs = app.buttons["send-device-logs"]
+            for _ in 0..<4 where !(sendLogs.exists && sendLogs.isHittable) { app.swipeUp(); pause(1) }
             shot("m16a-settings-send-logs")
             tap(app.buttons["settings.done"])
             pause(1)

@@ -61,6 +61,33 @@ final class SettingsModel {
         }
     }
 
+    /// A choice that saves the preference `key` (a string) when it changes.
+    func choice(_ app: AppModel, _ key: String, _ value: String, _ apply: @escaping (inout Prefs, String) -> Void) -> Binding<String> {
+        Binding(get: { value }, set: { [weak self] new in self?.save(app, key, .string(new)) { apply(&$0, new) } })
+    }
+
+    /// One part of the subtitle style (size, colour, background, position). The whole style is
+    /// sent, as the other apps do, with "" for parts left at their default.
+    func style(_ app: AppModel, _ part: WritableKeyPath<SubtitleStyle, String>, default fallback: String) -> Binding<String> {
+        let current = prefs?.subtitleStyle ?? SubtitleStyle()
+        return Binding(get: { current[keyPath: part].isEmpty ? fallback : current[keyPath: part] }, set: { [weak self] new in
+            var next = current
+            next[keyPath: part] = new
+            let body: [String: JSONValue] = ["size": .string(next.size), "color": .string(next.color),
+                                             "background": .string(next.background), "position": .string(next.position)]
+            self?.save(app, "subtitle_style", .object(body)) { $0.subtitleStyle = next }
+        })
+    }
+
+    /// The languages offered for audio and subtitles, as the other apps' (ISO 639-2), each named
+    /// in this device's language.
+    static let languages = ["eng", "fra", "deu", "spa", "ita", "por", "nld", "swe", "nor", "dan", "fin", "pol", "ces",
+                            "hun", "ell", "tur", "rus", "ukr", "ara", "heb", "hin", "jpn", "kor", "zho", "tha", "vie"]
+
+    static func languageName(_ code: String) -> String {
+        Locale.current.localizedString(forLanguageCode: code) ?? code
+    }
+
     func setDetailedLogs(_ on: Bool) {
         DeviceLogs.shared.setDetailed(on)
         detailedLogs = on

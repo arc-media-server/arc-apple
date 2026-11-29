@@ -236,6 +236,29 @@
 "settings.subtitles_foreign" = "When the audio is in another language";
 "settings.subtitles_always" = "Always";
 "settings.subtitles_manual" = "Only when I choose them";
+"settings.audio_language" = "Preferred Audio Language";
+"settings.file_default" = "The file’s default";
+"settings.subtitle_mode" = "Show Subtitles";
+"settings.subtitle_language" = "Subtitle Language";
+"settings.none" = "None";
+"settings.subtitle_size" = "Size";
+"settings.size_small" = "Small";
+"settings.size_medium" = "Medium";
+"settings.size_large" = "Large";
+"settings.size_huge" = "Huge";
+"settings.subtitle_color" = "Colour";
+"settings.color_white" = "White";
+"settings.color_yellow" = "Yellow";
+"settings.subtitle_background" = "Background";
+"settings.background_box" = "Shaded box";
+"settings.background_solid" = "Solid black";
+"settings.background_none" = "Outline only";
+"settings.subtitle_position" = "Position";
+"settings.position_bottom" = "Bottom";
+"settings.position_top" = "Top";
+"settings.profile_note" = "These follow your profile, on every device. Choosing a track in the player updates them too.";
+"settings.this_device" = "This Device";
+"settings.troubleshooting" = "Troubleshooting";
 "settings.account" = "Profile and Server";
 "settings.switch_profile" = "Switch Profile";
 "settings.sign_out_title" = "Sign this Apple TV out?";
@@ -447,6 +470,9 @@
 "mobile.pip_playing" = "Playing in Picture in Picture";
 "mobile.airplay" = "AirPlay";
 "mobile.airplay_playing" = "Playing with AirPlay";
+"mobile.player_note" = "mpv plays the most kinds of file. AirPlay switches to Apple’s player by itself.";
+"mobile.sign_out_title_phone" = "Sign this iPhone out?";
+"mobile.sign_out_title_pad" = "Sign this iPad out?";
 "mobile.airplay_failed" = "This can’t be played with AirPlay. Choose iPhone or iPad in AirPlay, then play it again.";
 
 /* Downloads on iPhone and iPad */

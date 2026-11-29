@@ -192,10 +192,10 @@ final class WalkThrough: XCTestCase {
         pause(3)
         press(.right)
         let automaticLabel = app.staticTexts["Sign in automatically"]
-        for _ in 0..<10 where !automaticLabel.isHittable { press(.down) }
+        for _ in 0..<20 where !automaticLabel.isHittable { press(.down) }
         shot("16a-automatic-sign-in")
         let sendLogs = app.buttons["send-device-logs"]
-        for _ in 0..<12 where !sendLogs.hasFocus { press(.down) }
+        for _ in 0..<24 where !sendLogs.hasFocus { press(.down) }
         XCTAssertTrue(sendLogs.hasFocus)
         remote.press(.select)
         XCTAssertTrue(app.staticTexts["Logs sent."].waitForExistence(timeout: 10))
