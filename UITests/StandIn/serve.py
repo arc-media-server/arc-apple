@@ -60,7 +60,7 @@ def wt_room(rid, r):
     me = {"id": "me", "name": "Admin", "available": True, "ready": True, "state": "playing" if r["state"] == "playing" else "paused"}
     people = [me] if r["hosting"] else [me, {"id": "sam", "name": "Sam", "available": True, "ready": True, "state": "paused"}]
     return {"id": rid, "revision": r["revision"], "generation": r["generation"], "state": r["state"], "position_ms": r["position_ms"],
-            "at_ms": r["at_ms"], "rate": 1, "server_time_ms": int(time.time() * 1000), "host_id": "me" if r["hosting"] else "",
+            "at_ms": r["at_ms"], "started": bool(r.get("started")), "rate": 1, "server_time_ms": int(time.time() * 1000), "host_id": "me" if r["hosting"] else "",
             "host_name": "Admin" if r["hosting"] else "Jo", "self_id": "me", "available": True, "item_id": r["item"]["id"],
             "item": r["item"], "participants": people, "invited": [{"name": "Sam"}] if r["hosting"] else []}
 
@@ -411,7 +411,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if action == "commands":
                     a = (body or {}).get("action")
                     pos = r["position_ms"] + (now - r["at_ms"] if r["state"] == "playing" else 0)
-                    if a == "play": r.update(state="playing", position_ms=pos, at_ms=now)
+                    if a == "play": r.update(state="playing", position_ms=pos, at_ms=now, started=True)
                     elif a == "pause": r.update(state="paused", position_ms=pos, at_ms=now)
                     elif a == "seek": r.update(position_ms=int((body or {}).get("position_ms") or 0), at_ms=now, generation=r["generation"] + 1)
                     elif a == "end": r.update(state="ended")

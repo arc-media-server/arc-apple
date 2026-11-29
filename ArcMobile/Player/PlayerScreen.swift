@@ -127,7 +127,7 @@ struct MobilePlayerScreen: View {
         }
         .onChange(of: together.room) { _, now in
             guard request.together, let now else { return }
-            if !lobbyDone && (now.state != "paused" || now.positionMs > 0) {
+            if !lobbyDone && now.hasStarted {
                 lobbyDone = true
                 showControls()
             }
@@ -575,7 +575,7 @@ struct MobilePlayerScreen: View {
     /// plays a little faster or slower to catch up, and jumps when it's far out (as the Apple
     /// TV's player).
     private func startFollowing(_ m: PlayerModel) {
-        if room.map({ $0.state != "paused" || $0.positionMs > 0 }) == true { lobbyDone = true }
+        if room?.hasStarted == true { lobbyDone = true }
         together.reporterOwner = owner
         together.reporter = {
             RoomReport(positionMs: m.positionMs, state: m.busy ? "waiting" : (m.playing ? "playing" : "paused"), ready: !m.loading)
