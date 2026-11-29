@@ -32,6 +32,14 @@ for _v in answers.values():
             titles.setdefault(_d["id"], (_d["kind"], _d.get("tmdb_id"), _d.get("parent_id")))
         for _c in _d.get("credits") or []:
             people[str(_c.get("person_id"))] = _c.get("name")
+# Each episode's season and number, from the recorded season lists, for its own still on TMDB.
+numbers = {}  # episode id -> (season, episode)
+for _v in answers.values():
+    _b = _v["body"]
+    for _s in (_b.get("seasons") or []) if isinstance(_b, dict) else []:
+        for _e in _s.get("episodes") or []:
+            if _e.get("id") and _e.get("season_number") is not None and _e.get("episode_number") is not None:
+                numbers[_e["id"]] = (_e["season_number"], _e["episode_number"])
 real = {}
 
 # Watch Together: two rooms on Home's row (one this profile hosts, one Jo invited it to), for the
@@ -108,9 +116,22 @@ def real_picture(path):
         if parts[0] != "items" or len(parts) < 4: return None
         item, which = parts[1], parts[3]
         kind, tmdb_id, parent = titles.get(item, (None, None, None))
+        if kind == "episode" and which == "primary" and parent and item in numbers:
+            # The episode's own still, as Arc shows it; its show's background when TMDB has none.
+            show_tmdb = titles.get(parent, (None, None, None))[1]
+            season, episode = numbers[item]
+            key = ("still", show_tmdb, season, episode)
+            if show_tmdb and key not in real:
+                try:
+                    stills = tmdb(f"tv/{show_tmdb}/season/{season}/episode/{episode}/images").get("stills") or []
+                    real[key] = fetch("w780", stills[0]["file_path"]) if stills else None
+                except (OSError, ValueError) as e:
+                    sys.stderr.write(f"standin: no TMDB episode still: {type(e).__name__}\n")
+                    real[key] = None
+            if real.get(key): return real[key]
         if kind in ("episode", "season") and parent:
             kind, tmdb_id, _ = titles.get(parent, (None, None, None))
-            if which == "primary": which = "backdrop"   # an episode's still: its show's background
+            if which == "primary": which = "backdrop"   # no still of its own: its show's background
         if not tmdb_id or kind not in ("movie", "series"): return None
         key = (kind, tmdb_id, which)
         if key not in real:
