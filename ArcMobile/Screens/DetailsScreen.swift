@@ -81,16 +81,6 @@ struct MobileDetailsScreen: View {
         .navigationTitle(pastArtwork ? shown.title : "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    TitleActions(item: shown, versionItem: nextEpisode)
-                } label: {
-                    Label(L("actions.more"), systemImage: "ellipsis.circle")
-                }
-                .accessibilityIdentifier("details.more")
-            }
-        }
         .task(id: browse.changes) { await load() }
         .task(id: paletteSource) {
             guard let id = paletteSource, let api = app.api,
@@ -164,43 +154,75 @@ struct MobileDetailsScreen: View {
         .foregroundStyle(ArcColor.muted)
     }
 
-    @ViewBuilder private var playButtons: some View {
+    /// Play (or Resume, or a show's next episode), Play from Beginning under it when it's
+    /// part-watched, then a row of buttons, as Android's phone page and Plex's: Watched, the
+    /// Watchlist, Shuffle (a show), Download, and More for the rest of the title's menu.
+    private var playButtons: some View {
         let target: Item? = shown.playable ? shown : nextEpisode
-        if let target {
-            VStack(spacing: 10) {
+        return VStack(spacing: 6) {
+            if let target {
                 Button { browse.play(PlayRequest(item: target, startMs: target.resumeMs)) } label: {
                     PlayLabel(item: target, episode: target.isEpisode).frame(maxWidth: .infinity)
                 }
                 .arcGlassButton(prominent: true)
                 .controlSize(.large)
                 .accessibilityIdentifier("details.play")
-                HStack(spacing: 10) {
-                    if target.resumeMs > 0 {
-                        Button { browse.play(PlayRequest(item: target, startMs: 0)) } label: {
-                            Label(L("details.from_beginning"), systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity)
-                        }
-                        .arcGlassButton()
-                    }
-                    if shown.isSeries && browse.queuesUsable && shuffleCandidates(nil).count > 1 {
-                        Button { shuffle(nil) } label: {
-                            Label(L("details.shuffle"), systemImage: "shuffle").frame(maxWidth: .infinity)
-                        }
-                        .arcGlassButton()
-                    }
-                    // Download beside Play, as Plex's: a film's, or a show's (its Download screen).
-                    if shown.kind == "movie" {
-                        DownloadAction(item: shown, wide: true).arcGlassButton()
-                    } else if shown.isSeries && downloads.usable {
-                        Button { browse.downloading = DownloadRequest(show: shown) } label: {
-                            Label(L("downloads.download"), systemImage: "arrow.down.circle").frame(maxWidth: .infinity)
-                        }
-                        .arcGlassButton()
-                        .accessibilityIdentifier("details.download_show")
-                    }
+                if target.resumeMs > 0 {
+                    Button(L("details.from_beginning")) { browse.play(PlayRequest(item: target, startMs: 0)) }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(ArcColor.foreground)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .accessibilityIdentifier("details.from_beginning")
                 }
-                .controlSize(.regular)
             }
+            actionRow.padding(.top, (target?.resumeMs ?? 0) > 0 ? 0 : 8)
         }
+    }
+
+    private var actionRow: some View {
+        HStack(alignment: .top, spacing: 4) {
+            if shown.playable || shown.isSeries {
+                Button {
+                    let item = shown
+                    browse.act(app, "watched") { try await $0.setPlayed(item.id, !item.watched) }
+                } label: {
+                    TitleButtonLabel(icon: shown.watched ? "checkmark.circle.fill" : "checkmark.circle",
+                                     text: L(shown.watched ? "actions.mark_unwatched" : "actions.mark_watched"))
+                }
+                .accessibilityIdentifier("details.watched")
+            }
+            if shown.kind == "movie" || shown.isSeries {
+                let on = shown.userData?.watchlisted == true
+                Button {
+                    let id = shown.id
+                    browse.act(app, "watchlist") { try await $0.setWatchlisted(id, !on) }
+                } label: {
+                    TitleButtonLabel(icon: on ? "bookmark.fill" : "bookmark",
+                                     text: L(on ? "actions.watchlist_remove" : "actions.watchlist_add"))
+                }
+                .accessibilityIdentifier("details.watchlist")
+            }
+            if shown.isSeries && browse.queuesUsable && shuffleCandidates(nil).count > 1 {
+                Button { shuffle(nil) } label: { TitleButtonLabel(icon: "shuffle", text: L("details.shuffle")) }
+            }
+            // Download, as Plex's: a film's, or a show's (its Download screen).
+            if shown.kind == "movie" {
+                DownloadAction(item: shown, stacked: true)
+            } else if shown.isSeries && downloads.usable {
+                Button { browse.downloading = DownloadRequest(show: shown) } label: {
+                    TitleButtonLabel(icon: "arrow.down.circle", text: L("downloads.download"))
+                }
+                .accessibilityIdentifier("details.download_show")
+            }
+            Menu {
+                TitleActions(item: shown, versionItem: nextEpisode, pageMore: true)
+            } label: {
+                TitleButtonLabel(icon: "ellipsis.circle", text: L("actions.more"))
+            }
+            .accessibilityIdentifier("details.more")
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Seasons and episodes
@@ -487,5 +509,30 @@ private extension View {
         #else
         self
         #endif
+    }
+}
+
+/// One of the title page's row of buttons: an icon over its name, the row sharing the width
+/// evenly (Android's phone page and Plex's).
+struct TitleButtonLabel: View {
+    let icon: String
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 22, weight: .regular))
+                .frame(height: 26)
+                .foregroundStyle(ArcColor.foreground)
+            Text(text)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(ArcColor.muted)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .contentShape(Rectangle())
     }
 }

@@ -216,7 +216,10 @@ struct DownloadAction: View {
     @Environment(Browse.self) private var browse
     @Environment(DownloadManager.self) private var downloads
     let item: Item
-    var wide = false
+    /// A button of the title page's row (an icon over its name). Once it's downloading or
+    /// downloaded, it says so and opens a menu to cancel or remove it, rather than doing that at
+    /// a tap.
+    var stacked = false
 
     /// The file to download: the title's one file (not a split one, which can't be downloaded).
     static func file(_ item: Item) -> MediaFile? {
@@ -226,16 +229,32 @@ struct DownloadAction: View {
 
     var body: some View {
         if let held = downloads.title(for: item.id) {
-            Button { downloads.delete(held.id) } label: {
-                label(held.phase == .available ? L("downloads.remove") : L("downloads.cancel"),
-                      held.phase == .available ? "checkmark.circle" : "xmark.circle")
+            let done = held.phase == .available
+            if stacked {
+                Menu {
+                    Button(role: .destructive) { downloads.delete(held.id) } label: {
+                        Label(L(done ? "downloads.remove" : "downloads.cancel"), systemImage: done ? "trash" : "xmark")
+                    }
+                } label: {
+                    TitleButtonLabel(icon: done ? "checkmark.circle.fill" : "arrow.down.circle.dotted",
+                                     text: L(done ? "downloads.state_downloaded" : "downloads.state_downloading"))
+                }
+                .accessibilityIdentifier("details.download")
+            } else {
+                Button { downloads.delete(held.id) } label: {
+                    Label(L(done ? "downloads.remove" : "downloads.cancel"), systemImage: done ? "checkmark.circle" : "xmark.circle")
+                }
+                .accessibilityIdentifier("details.download")
             }
-            .accessibilityIdentifier("details.download")
         // Lists (a season's episodes, Home's rows) carry titles without their files: Download
         // shows for those too, and reads the title's files when tapped.
         } else if Self.offered(item, downloads) {
             Button(action: start) {
-                label(L("downloads.download"), "arrow.down.circle")
+                if stacked {
+                    TitleButtonLabel(icon: "arrow.down.circle", text: L("downloads.download"))
+                } else {
+                    Label(L("downloads.download"), systemImage: "arrow.down.circle")
+                }
             }
             .accessibilityIdentifier("details.download")
         }
@@ -248,13 +267,5 @@ struct DownloadAction: View {
     static func offered(_ item: Item, _ downloads: DownloadManager) -> Bool {
         guard downloads.usable, item.playable, item.available else { return false }
         return item.files.isEmpty || file(item) != nil
-    }
-
-    @ViewBuilder private func label(_ text: String, _ icon: String) -> some View {
-        if wide {
-            Label(text, systemImage: icon).frame(maxWidth: .infinity)
-        } else {
-            Label(text, systemImage: icon)
-        }
     }
 }

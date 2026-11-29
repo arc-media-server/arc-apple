@@ -66,8 +66,32 @@ struct TitleActions: View {
     var continueRow = false
     /// Opened from this entry's card in Home's Queue row.
     var queueEntry: String?
+    /// The iPhone's and iPad's title page: only what its buttons (Play, Watched, the Watchlist,
+    /// Shuffle, Download) don't already do, under its More button, as Android's phone page.
+    var pageMore = false
 
     var body: some View {
+        if pageMore {
+            moreOnPage
+        } else {
+            all
+        }
+    }
+
+    /// More on the iPhone's title page: Play Version…, the queue, Add to Playlist…, the rating and
+    /// Watch Together (a show's starts on the episode its Play would).
+    @ViewBuilder private var moreOnPage: some View {
+        PlayVersionMenu(item: versionItem ?? item)
+        queueAndPlaylist
+        if queueable { rate }
+        if let together = item.isSeries ? versionItem : item, together.kind == "movie" || together.isEpisode {
+            Button { browse.together.inviting = .init(itemId: together.id, title: together.title) } label: {
+                Label(L("together.menu"), systemImage: "person.2")
+            }
+        }
+    }
+
+    @ViewBuilder private var all: some View {
         if !onPage && item.playable {
             Button { browse.play(PlayRequest(item: item, startMs: item.resumeMs)) } label: {
                 Label(item.resumeMs > 0 ? L("details.resume") : L("details.play"), systemImage: "play.fill")
@@ -211,18 +235,7 @@ struct TitleActions: View {
     }
 
     private func act(_ what: String, _ call: @escaping (ArcAPI) async throws -> Void) {
-        guard let api = app.api else { return }
-        Task {
-            do {
-                try await call(api)
-                ArcLogApp.debug("title action done: \(what)")
-                browse.changed()
-            } catch let error as APIError where error.status == 401 {
-                app.tokenRefused()
-            } catch {
-                ArcLogApp.warn("title action \(what) failed: \(type(of: error))")
-            }
-        }
+        browse.act(app, what, call)
     }
 }
 
