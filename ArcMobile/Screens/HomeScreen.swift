@@ -8,7 +8,6 @@ import SwiftUI
 struct MobileHomeScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Browse.self) private var browse
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var model = HomeModel()
 
     var body: some View {
@@ -22,7 +21,6 @@ struct MobileHomeScreen: View {
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 28) {
-                        logo
                         let rows = model.rows + queueRow
                         let roomsAfter = (rows.first(where: \.continueRow) ?? rows.first)?.id
                         ForEach(rows) { row in
@@ -36,27 +34,15 @@ struct MobileHomeScreen: View {
                 .refreshable { await reload() }
             }
         }
-        // Arc's logo heads Home in place of its name, as on Android's phone app (the name stays
-        // for the back button and VoiceOver).
         .navigationTitle(L("tab.home"))
-        .toolbar(removing: .title)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if model.loading || model.failed || model.rows.isEmpty { logo.padding(.vertical, 12) }
-        }
+        // Arc's logo in the top bar's free left side, opposite the profile, above the Home title
+        // (Android's phone app shows the logo there too).
+        .modifier(HomeLogo())
         .background(PageWash())
         // Read again after playing or a change of watch state, so Continue Watching is current.
         .task(id: browse.changes) { await reload() }
         .onChange(of: app.liveHome) { if browse.playing == nil { Task { await reload() } } }
         .onChange(of: app.liveTogether) { if let api = app.api { Task { await browse.together.refreshRooms(api) } } }
-    }
-
-    /// Arc's white logo, at the page's left margin.
-    private var logo: some View {
-        ArcWordmark(height: 30)
-            .padding(.horizontal, Metrics.margin(sizeClass == .regular))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier("home.logo")
     }
 
     /// The play queue, after everything else (as on Android and Apple TV).
@@ -72,5 +58,26 @@ struct MobileHomeScreen: View {
         await browse.together.refreshRooms(api)
         await browse.refreshQueue(api)
         await model.load(api) { app.tokenRefused() }
+    }
+}
+
+/// Arc's white logo at the top bar's left, without the glass bubble iOS 26 gives bar items (it's a
+/// mark, not a button).
+struct HomeLogo: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.toolbar {
+                ToolbarItem(placement: .topBarLeading) { logo }.sharedBackgroundVisibility(.hidden)
+            }
+        } else {
+            content.toolbar {
+                ToolbarItem(placement: .topBarLeading) { logo }
+            }
+        }
+    }
+
+    private var logo: some View {
+        ArcWordmark(height: 22)
+            .accessibilityIdentifier("home.logo")
     }
 }

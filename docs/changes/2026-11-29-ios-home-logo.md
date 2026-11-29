@@ -2,23 +2,24 @@
 
 ## What changed
 
-Home on iPhone and iPad now opens with Arc's white logo at the top left, where the large "Home"
-title was, as Android's phone app has it in its top bar. It scrolls away with the rows, as the
-large title did. "Home" stays as the page's name for VoiceOver and the back button; the logo is
-marked as the page's heading. While Home is loading, empty or can't reach Arc, the logo stays at
-the top.
+Home on iPhone and iPad now shows Arc's white logo at the left of the top bar, opposite the
+profile button, with the "Home" title still under it. Android's phone app shows the logo in its
+top bar too. On iOS 26 the logo sits on its own, without the glass bubble iOS gives bar buttons
+(it's a mark, not a button). When the page scrolls, "Home" moves into the bar between the two,
+as iOS does.
 
 ## Why
 
-The owner noticed there was no Arc logo on the iPhone's Home (Android shows one).
+The owner noticed there was no Arc logo on the iPhone's Home, and preferred showing both the logo
+and the title, since the top bar had room.
 
 ## Decisions
 
-- **The logo replaces the large title** rather than sitting in the navigation bar: iOS 26 puts
-  navigation bar items in glass capsules, and the page keeps the iOS large-title rhythm (heading,
-  then rows). Plex for iOS also heads its Home with its own branding rather than the word "Home".
-- The other tabs (Libraries, Watchlist, Downloads, Search) keep their names as titles, as on
-  Android.
+- **Both, logo small (22 pt) in the bar and "Home" as the title.** The bar's left side was empty,
+  so nothing moves down; the title still says where you are. Netflix and Disney+ on iPhone put
+  their logo in the same place.
+- **Home only.** The other tabs (Libraries, Watchlist, Downloads, Search) keep a plain bar, as
+  on Android.
 
 ## Checks
 
