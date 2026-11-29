@@ -1,0 +1,82 @@
+# Screenshots only: walks the Apple TV app, the iPhone app or both in the simulator against the
+# stand-in Arc (UITests/) and keeps a screenshot of each screen, as the "screenshots" artifact and
+# on the ci-screenshots branch (runs/<run id>/), as the Build workflow's walk does. It skips what
+# Build does besides (ArcKit's tests, the device builds and the simulator app packages), so it's
+# the quicker one when the screens are what's wanted.
+#
+# It runs only when asked:
+# - from the Actions tab (Screenshots → Run workflow), choosing which app;
+# - for a push to an agent's branch whose commit message contains [shots] (both apps),
+#   [shots-tv] (the Apple TV's) or [shots-iphone] (the iPhone's).
+# A newer run on the same branch cancels an older one.
+name: Screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: "Which app to walk"
+        type: choice
+        options: [both, apple-tv, iphone]
+        default: both
+  push:
+    branches: ["claude/**", "codex/**"]
+    paths-ignore:
+      - '**.md'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[shots')
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      TV: ${{ (github.event_name == 'workflow_dispatch' && inputs.apps != 'iphone') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[shots]') || contains(github.event.head_commit.message, '[shots-tv]'))) }}
+      IPHONE: ${{ (github.event_name == 'workflow_dispatch' && inputs.apps != 'apple-tv') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[shots]') || contains(github.event.head_commit.message, '[shots-iphone]'))) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          brew install xcodegen
+      - name: Generate the Xcode project
+        run: xcodegen generate
+      - name: Start the stand-in Arc
+        env:
+          # Optional: real posters, backgrounds, logos and cast photos from TMDB for the screenshots.
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          python3 UITests/StandIn/serve.py 8080 > standin.log 2>&1 &
+          sleep 2
+          curl -fsS http://127.0.0.1:8080/api/v1/health
+      - name: Walk the Apple TV app
+        id: tv
+        if: ${{ env.TV == 'true' }}
+        run: bash .github/scripts/walk.sh tv
+      # The iPhone's walk runs even when the Apple TV's failed.
+      - name: Walk the iPhone app
+        if: ${{ !cancelled() && env.IPHONE == 'true' }}
+        run: bash .github/scripts/walk.sh iphone
+      - name: Export the screenshots
+        if: ${{ always() }}
+        run: bash .github/scripts/export-screenshots.sh
+      - name: Share the screenshots on the ci-screenshots branch
+        if: ${{ always() }}
+        env:
+          RUN_ID: ${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: bash .github/scripts/share-screenshots.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: screenshots
+          path: screenshots
+          retention-days: 7

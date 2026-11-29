@@ -173,6 +173,11 @@ For just those builds, without the walk-throughs and screenshots (much quicker),
 the apps in the simulator** when running the workflow, or put `[apps]` instead of `[build]` in a
 commit message.
 
+For just the screenshots, the **Screenshots** workflow is quicker: it skips ArcKit's tests, the
+device builds and the simulator packages, and can walk one app alone. Run it from Actions →
+Screenshots → Run workflow (choosing both, apple-tv or iphone), or put `[shots]` (both),
+`[shots-tv]` or `[shots-iphone]` in a commit message. Its screenshots land in the same places.
+
 The pictures in this README come from that walk-through: simulator captures, not a real Apple TV.
 The player isn't pictured, because the stand-in plays a test clip rather than a film.
 
