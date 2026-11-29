@@ -57,6 +57,8 @@ struct PersonView: View {
                 }
             }
         }
+        // Back from a title opened here: on its poster again.
+        .pageFocus($focused) { $0 }
         .task {
             let (answer, failed) = await loadPage(app, "person") { try await $0.person(id) }
             page = answer ?? page

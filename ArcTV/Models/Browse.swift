@@ -19,6 +19,9 @@ final class Browse {
     var playing: PlayRequest?
     /// A title's page to open on Home (the Top Shelf's Select); Home's stack takes it.
     var linkedRoute: Route?
+    /// Apple TV: a place was just chosen in the sidebar, and the page showing should take the
+    /// focus (`PageFocus`).
+    var pageFocusPending = false
     private(set) var changes = 0
     /// Watch Together: Home's rooms and the room this Apple TV is in.
     let together = WatchTogetherModel()

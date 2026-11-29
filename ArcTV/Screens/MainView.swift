@@ -346,12 +346,19 @@ struct MainView: View {
         .ignoresSafeArea()
     }
 
-    /// Moves the focus from the sidebar onto the page: to the stop at the page's top left (tvOS
-    /// can't be told to focus "something on the page", only a view it knows), so the sidebar shuts
-    /// and the next press moves on into the page from there.
+    /// Moves the focus from the sidebar onto the page. A page that names its own focus
+    /// (`PageFocus`: Home, a library, the Watchlist) takes it a moment later, on what was last
+    /// focused there or its first title. Until then, and on pages that don't, the focus sits on the
+    /// stop at the page's top left, so the sidebar shuts and the next press moves into the page.
     private func handOver() {
         landingArmed = true
-        Task { @MainActor in focused = Sidebar.landing }
+        Task { @MainActor in
+            focused = Sidebar.landing
+            browse.pageFocusPending = true
+            // A page without its own focus leaves it unclaimed: don't let a later page take it.
+            try? await Task.sleep(for: .seconds(1))
+            browse.pageFocusPending = false
+        }
     }
 
     /// An invisible stop above and below the places (see onChange above).

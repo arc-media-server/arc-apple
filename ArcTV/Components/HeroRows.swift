@@ -87,8 +87,12 @@ struct HeroRows<Header: View>: View {
             }
             }
         }
-        // Focus starts on the first title, as Plex's Home and library pages.
-        .onAppear { focusFirst() }
+        // Focus starts on the first title, as Plex's Home and library pages, and comes back to the
+        // card last used after Back or choosing the place again.
+        .pageFocus($focused, startsFocused: true) { last in
+            if showsHero && hero == nil, let card = rows.first?.cards.first { hero = card }
+            return resolve(last)
+        }
         .onChange(of: rows.first?.cards.first?.id) { _, _ in focusFirst() }
         .onChange(of: focused) { _, _ in
             if showsHero, let card = focusedCard { hero = card }
@@ -100,6 +104,21 @@ struct HeroRows<Header: View>: View {
 
     /// The row the `top` row sits under: Continue Watching, or else the first row.
     private var topAfter: String? { (rows.first(where: \.continueRow) ?? rows.first)?.id }
+
+    /// The card to focus: the one last used if it's still there; else the first in its row (the
+    /// rows read again after playing, and Continue Watching moves on); else the first title.
+    private func resolve(_ last: String?) -> String? {
+        if let last {
+            let parts = last.split(separator: "|", maxSplits: 1).map(String.init)
+            if parts.first == "top" { if top != nil { return last } }
+            else if let row = rows.first(where: { $0.id == parts.first }) {
+                if parts.count == 2, row.cards.contains(where: { $0.id == parts[1] }) { return last }
+                if let card = row.cards.first { return row.id + "|" + card.id }
+            }
+        }
+        guard let row = rows.first, let card = row.cards.first else { return nil }
+        return row.id + "|" + card.id
+    }
 
     private func focusFirst() {
         guard focused == nil, let row = rows.first, let card = row.cards.first else { return }
