@@ -94,6 +94,11 @@ final class MobileWalkThrough: XCTestCase {
 
         // A film's page, then play it: the player turns the iPhone sideways. The stand-in's clip is
         // short, so the player may close by itself at its end.
+        if isPad {
+            // Go back to the Watchlist row before looking for the film. The show page may
+            // have returned Home below the row where the show's card was first tapped.
+            for _ in 0..<2 { scroll(app, up: false) }
+        }
         let film = app.buttons["Interstellar"].firstMatch
         if reveal(film, in: app) {
             press(film)
@@ -171,6 +176,9 @@ final class MobileWalkThrough: XCTestCase {
             pause(2)
             shot("m12-libraries")
         }
+        if isPad && !tab(app, "Movies").isHittable {
+            tap(app.buttons["ToggleSideBar"].firstMatch)
+        }
         let firstLibrary = isPad ? tab(app, "Movies") : app.buttons["libraries.menu.0"]
         if firstLibrary.waitForExistence(timeout: 4) {
             press(firstLibrary)
@@ -235,6 +243,9 @@ final class MobileWalkThrough: XCTestCase {
         // from a film's menu.
         tap(tab(app, "Home"))
         pause(3)
+        if isPad {
+            for _ in 0..<2 { scroll(app, up: false) }
+        }
         let room = app.buttons["together.room"].firstMatch
         for _ in 0..<3 where !(room.exists && room.isHittable) { scroll(app, up: true); pause(1) }
         if room.exists {
@@ -357,8 +368,19 @@ final class MobileWalkThrough: XCTestCase {
 
     /// The bar's back button, as a swipe from the edge would.
     private func back(_ app: XCUIApplication) {
-        let button = app.navigationBars.buttons.element(boundBy: 0)
-        if button.exists && button.isHittable { button.tap() }
+        if isPad {
+            // The sidebar toggle can also be in the navigation query on iPad.
+            let buttons = app.navigationBars.buttons.allElementsBoundByIndex
+            let back = buttons.first { button in
+                button.isHittable && (button.label == "Back" || button.label == "Home")
+            } ?? buttons.first { button in
+                button.isHittable && button.identifier != "ToggleSideBar" && button.label != "Toggle sidebar"
+            }
+            if let back { press(back) }
+        } else {
+            let button = app.navigationBars.buttons.element(boundBy: 0)
+            if button.exists && button.isHittable { button.tap() }
+        }
         pause(2)
     }
 
