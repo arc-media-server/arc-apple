@@ -1,0 +1,5 @@
+Query chain:
+ →Find: Target Application 'org.arcmediaserver.apple.tv'
+  ↪︎Find: Descendants matching type Button
+    ↪︎Find: Elements matching predicate 'label BEGINSWITH "Jordan"'
+      ↪︎Find: First Match
