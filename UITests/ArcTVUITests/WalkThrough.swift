@@ -194,20 +194,24 @@ final class WalkThrough: XCTestCase {
         let automaticLabel = app.staticTexts["Sign in automatically"]
         for _ in 0..<20 where !automaticLabel.isHittable { press(.down) }
         shot("16a-automatic-sign-in")
-        let sendLogs = app.descendants(matching: .any).matching(identifier: "send-device-logs").firstMatch
-        let about = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'About'")).firstMatch
-        func focused(_ element: XCUIElement) -> Bool { element.exists && element.hasFocus }
-        for _ in 0..<24 where !focused(sendLogs) && !focused(about) { press(.down) }
-        if focused(about) { press(.up) }
-        if focused(sendLogs) {
+        // SwiftUI exposes both the list cell and the controls inside it. The cell can own focus.
+        func focusedLabel(_ label: String) -> Bool {
+            let matching = app.descendants(matching: .any).matching(
+                NSPredicate(format: "label BEGINSWITH %@", label)
+            )
+            return matching.allElementsBoundByIndex.contains { $0.hasFocus }
+        }
+        for _ in 0..<24 where !focusedLabel("Send logs") && !focusedLabel("About") { press(.down) }
+        if focusedLabel("About") { press(.up) }
+        if focusedLabel("Send logs") {
             remote.press(.select)
             XCTAssertTrue(app.staticTexts["Logs sent."].waitForExistence(timeout: 10))
             shot("16c-send-logs")
         } else {
             XCTFail("Expected Send logs to have focus in Settings")
         }
-        for _ in 0..<8 where !focused(about) { press(.down) }
-        if focused(about) {
+        for _ in 0..<8 where !focusedLabel("About") { press(.down) }
+        if focusedLabel("About") {
             remote.press(.select)
             pause(3)
             shot("16b-about")
@@ -220,9 +224,8 @@ final class WalkThrough: XCTestCase {
         pause(2)
 
         // Open Movies by name. A library opens on Recommended, with the pill bar above the rows.
-        let movies = app.buttons["Movies"]
-        for _ in 0..<6 where !focused(movies) { press(.up) }
-        guard focused(movies) else {
+        for _ in 0..<6 where !focusedLabel("Movies") { press(.up) }
+        guard focusedLabel("Movies") else {
             XCTFail("Expected Movies to have focus in the sidebar")
             return
         }
@@ -232,15 +235,15 @@ final class WalkThrough: XCTestCase {
         press(.down)
         pause(2)
         shot("17a-library-recommended-rows")
-        // Up from the rows reaches the pill bar (it floats over the hero), then right to Browse.
-        let browse = app.buttons["Browse"]
-        for _ in 0..<5 where !app.buttons["Recommended"].hasFocus && !browse.hasFocus && !app.buttons["Collections"].hasFocus {
+        // The selected tab can occur more than once in the accessibility tree. Check all matches.
+        for _ in 0..<7 where !["Recommended", "Browse", "Collections"].contains(where: focusedLabel) {
             press(.up)
         }
-        // Whichever pill Up lands on: right to the last (Collections), then one back.
-        if !browse.hasFocus {
-            press(.right, 3)
-            press(.left)
+        for _ in 0..<3 where !focusedLabel("Browse") && !focusedLabel("Collections") { press(.right) }
+        if focusedLabel("Collections") { press(.left) }
+        guard focusedLabel("Browse") else {
+            XCTFail("Expected Browse to have focus in the Movies library")
+            return
         }
         pause(1)
         shot("17b-library-pills")
@@ -256,9 +259,12 @@ final class WalkThrough: XCTestCase {
         remote.press(.menu)
         pause(1)
         // The library's Collections, laid out as its grid, and inside one: then back.
-        let collectionsPill = app.buttons["Collections"]
-        for _ in 0..<6 where !collectionsPill.hasFocus && !browse.hasFocus { press(.up) }
-        for _ in 0..<3 where !collectionsPill.hasFocus { press(.right) }
+        for _ in 0..<7 where !focusedLabel("Collections") && !focusedLabel("Browse") { press(.up) }
+        for _ in 0..<3 where !focusedLabel("Collections") { press(.right) }
+        guard focusedLabel("Collections") else {
+            XCTFail("Expected Collections to have focus in the Movies library")
+            return
+        }
         remote.press(.select)
         pause(3)
         shot("19a-library-collections")
