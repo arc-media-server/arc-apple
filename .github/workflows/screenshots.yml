@@ -1,4 +1,4 @@
-# Screenshots only: walks the Apple TV app, the iPhone app or both in the simulator against the
+# Screenshots only: walks the Apple TV, iPhone or iPad app in the simulator against the
 # stand-in Arc (UITests/) and keeps a screenshot of each screen, as the "screenshots" artifact and
 # on the ci-screenshots branch (runs/<run id>/), as the Build workflow's walk does. It skips what
 # Build does besides (ArcKit's tests, the device builds and the simulator app packages), so it's
@@ -6,8 +6,8 @@
 #
 # It runs only when asked:
 # - from the Actions tab (Screenshots → Run workflow), choosing which app;
-# - for a push to an agent's branch whose commit message contains [shots] (both apps),
-#   [shots-tv] (the Apple TV's) or [shots-iphone] (the iPhone's).
+# - for a push to an agent's branch whose commit message contains [shots] (Apple TV and iPhone),
+#   [shots-tv] (the Apple TV's) or [shots-iphone] (the iPhone's) or [shots-ipad] (the iPad's).
 # A newer run on the same branch cancels an older one.
 name: Screenshots
 
@@ -17,7 +17,7 @@ on:
       apps:
         description: "Which app to walk"
         type: choice
-        options: [both, apple-tv, iphone]
+        options: [both, apple-tv, iphone, ipad]
         default: both
   push:
     branches: ["claude/**", "codex/**"]
@@ -37,8 +37,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     env:
-      TV: ${{ (github.event_name == 'workflow_dispatch' && inputs.apps != 'iphone') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[shots]') || contains(github.event.head_commit.message, '[shots-tv]'))) }}
-      IPHONE: ${{ (github.event_name == 'workflow_dispatch' && inputs.apps != 'apple-tv') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[shots]') || contains(github.event.head_commit.message, '[shots-iphone]'))) }}
+      TV: ${{ (github.event_name == 'workflow_dispatch' && (inputs.apps == 'both' || inputs.apps == 'apple-tv')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[shots]') || contains(github.event.head_commit.message, '[shots-tv]'))) }}
+      IPHONE: ${{ (github.event_name == 'workflow_dispatch' && (inputs.apps == 'both' || inputs.apps == 'iphone')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[shots]') || contains(github.event.head_commit.message, '[shots-iphone]'))) }}
+      IPAD: ${{ (github.event_name == 'workflow_dispatch' && inputs.apps == 'ipad') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[shots-ipad]')) }}
     steps:
       - uses: actions/checkout@v4
       - name: Tools
@@ -65,6 +66,9 @@ jobs:
       - name: Walk the iPhone app
         if: ${{ !cancelled() && env.IPHONE == 'true' }}
         run: bash .github/scripts/walk.sh iphone
+      - name: Walk the iPad app
+        if: ${{ !cancelled() && env.IPAD == 'true' }}
+        run: bash .github/scripts/walk.sh ipad
       - name: Export the screenshots
         if: ${{ always() }}
         run: bash .github/scripts/export-screenshots.sh

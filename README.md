@@ -141,6 +141,13 @@ if you're signed in to Arc's web app there.
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/ipad-home.jpg" alt="Home on iPad in landscape, with the library sidebar and Continue Watching"></td>
+    <td width="50%"><img src="docs/screenshots/ipad-show.jpg" alt="The Last of Us on an iPad in landscape"></td>
+  </tr>
+</table>
+
 <sub>From the iOS simulator. Artwork and details from TMDB. Films and shows belong to their owners; Arc doesn't include any media.</sub>
 
 ## For developers
@@ -177,7 +184,8 @@ commit message.
 For just the screenshots, the **Screenshots** workflow is quicker: it skips ArcKit's tests, the
 device builds and the simulator packages, and can walk one app alone. Run it from Actions →
 Screenshots → Run workflow (choosing both, apple-tv or iphone), or put `[shots]` (both),
-`[shots-tv]` or `[shots-iphone]` in a commit message. Its screenshots land in the same places.
+`[shots-tv]`, `[shots-iphone]` or `[shots-ipad]` in a commit message. The iPad option walks
+ArcMobile in landscape and publishes its JPEGs with the `ipad-` prefix.
 
 The pictures in this README come from that walk-through: simulator captures, not a real Apple TV.
 The player isn't pictured, because the stand-in plays a test clip rather than a film.
