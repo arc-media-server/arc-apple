@@ -43,7 +43,7 @@ and playback logic), the player and the data behind the screens.
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/movie.jpg" alt="Interstellar's page"></td>
-    <td width="50%"><img src="docs/screenshots/show-episodes.jpg" alt="Severance's episodes, with the season tabs"></td>
+    <td width="50%"><img src="docs/screenshots/show-episodes.jpg" alt="Breaking Bad's episodes, with the season tabs"></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/library-recommended.jpg" alt="A library's Recommended rows"></td>
