@@ -1,0 +1,21 @@
+name: Verify ArcKit for iPad captures
+on:
+  push:
+    branches: ['codex/android-tablet-capture-runner']
+    paths: ['.github/workflows/verify-ipad-arckit.yml']
+permissions:
+  contents: read
+jobs:
+  arckit:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '825607cf3bff0e090c2b44d10a2ed0e836e9785b'
+          persist-credentials: false
+      - name: Test ArcKit
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          swift test --package-path ArcKit
