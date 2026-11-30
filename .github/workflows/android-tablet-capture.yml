@@ -1,0 +1,96 @@
+name: Capture Android tablet screenshots
+
+on:
+  push:
+    branches: ['codex/android-tablet-capture-runner']
+    paths: ['.github/workflows/android-tablet-capture.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: arc-media-server/arc-android
+          ref: '4123c43f12b46ebe78326eb1ea10dba5c30f8da3'
+          path: android-client
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: arc-media-server/arc-media-server
+          ref: 'f78d01091cdf54fbcf02bb6de6f4f40d64d8fb53'
+          path: server
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install test prerequisites
+        run: |
+          sdkmanager=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"
+          if ! command -v ffmpeg >/dev/null; then bash server/tools/ci/install-media-deps.sh; fi
+      - name: Compile and test Android
+        working-directory: android-client
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest
+      - name: Build the scratch server web UI
+        working-directory: server/web
+        run: npm ci && npm run build
+      - name: Seed the shared screenshot library
+        working-directory: server/web
+        env:
+          AMS_TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          test -n "$AMS_TMDB_API_KEY" || { echo "::error::Fixture TMDB key is unavailable"; exit 1; }
+          nohup node tools/screenshots.mjs --serve --state "$RUNNER_TEMP/arc-tablet-fixture.json" > "$RUNNER_TEMP/arc-tablet-fixture.log" 2>&1 &
+          fixture_pid=$!
+          echo "$fixture_pid" > "$RUNNER_TEMP/arc-tablet-fixture.pid"
+          for ((attempt = 0; attempt < 240; attempt++)); do
+            if test -s "$RUNNER_TEMP/arc-tablet-fixture.json"; then exit 0; fi
+            if ! kill -0 "$fixture_pid" 2>/dev/null; then
+              tail -30 "$RUNNER_TEMP/arc-tablet-fixture.log"
+              exit 1
+            fi
+            sleep 3
+          done
+          echo "::error::Screenshot fixture did not become ready"
+          tail -30 "$RUNNER_TEMP/arc-tablet-fixture.log"
+          exit 1
+      - name: Render the tablet layout
+        working-directory: android-client
+        run: |
+          ./gradlew --no-daemon :mobile:recordRoborazziDebug --tests '*MobileLiveScreenshotTest.tablet*'
+          output="../tablet-captures/${{ github.run_id }}"
+          mkdir -p "$output"
+          for screen in home show; do
+            input="mobile/screenshots/readme-tablet-$screen.png"
+            test -s "$input"
+            ffmpeg -v error -i "$input" -vf scale=1280:-2 -frames:v 1 -q:v 3 -update 1 "$output/tablet-$screen.jpg"
+          done
+      - name: Stop the screenshot fixture
+        if: always()
+        run: |
+          if test -s "$RUNNER_TEMP/arc-tablet-fixture.pid"; then
+            kill -TERM "$(cat "$RUNNER_TEMP/arc-tablet-fixture.pid")" 2>/dev/null || true
+          fi
+      - name: Save JPEGs on the capture branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tablet-captures/
+          git commit -m "Capture Android tablet screenshots for run ${{ github.run_id }}"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
