@@ -194,27 +194,38 @@ final class WalkThrough: XCTestCase {
         let automaticLabel = app.staticTexts["Sign in automatically"]
         for _ in 0..<20 where !automaticLabel.isHittable { press(.down) }
         shot("16a-automatic-sign-in")
-        let sendLogs = app.buttons["send-device-logs"]
-        for _ in 0..<24 where !sendLogs.hasFocus { press(.down) }
-        XCTAssertTrue(sendLogs.hasFocus)
-        remote.press(.select)
-        XCTAssertTrue(app.staticTexts["Logs sent."].waitForExistence(timeout: 10))
-        shot("16c-send-logs")
+        let sendLogs = app.descendants(matching: .any).matching(identifier: "send-device-logs").firstMatch
         let about = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'About'")).firstMatch
-        for _ in 0..<12 where !about.hasFocus { press(.down) }
-        remote.press(.select)
-        pause(3)
-        shot("16b-about")
-        remote.press(.menu)
-        pause(1)
+        func focused(_ element: XCUIElement) -> Bool { element.exists && element.hasFocus }
+        for _ in 0..<24 where !focused(sendLogs) && !focused(about) { press(.down) }
+        if focused(about) { press(.up) }
+        if focused(sendLogs) {
+            remote.press(.select)
+            XCTAssertTrue(app.staticTexts["Logs sent."].waitForExistence(timeout: 10))
+            shot("16c-send-logs")
+        } else {
+            XCTFail("Expected Send logs to have focus in Settings")
+        }
+        for _ in 0..<8 where !focused(about) { press(.down) }
+        if focused(about) {
+            remote.press(.select)
+            pause(3)
+            shot("16b-about")
+            remote.press(.menu)
+            pause(1)
+        } else {
+            XCTFail("Expected About to have focus in Settings")
+        }
         remote.press(.menu)
         pause(2)
 
-        // A library opens on Recommended: a hero and rows, the pill bar above. Then up to the pill
-        // bar and Browse: sort and filters, the grid, and holding Select on a title.
-        // (The sidebar only highlights as the focus moves; Select opens the place and shuts it.)
-        press(.up, 3)
-        pause(1)
+        // Open Movies by name. A library opens on Recommended, with the pill bar above the rows.
+        let movies = app.buttons["Movies"]
+        for _ in 0..<6 where !focused(movies) { press(.up) }
+        guard focused(movies) else {
+            XCTFail("Expected Movies to have focus in the sidebar")
+            return
+        }
         remote.press(.select)
         pause(4)
         shot("17-library-recommended")
