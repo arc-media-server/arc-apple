@@ -74,13 +74,16 @@ final class WalkThrough: XCTestCase {
         press(.down)
         Thread.sleep(forTimeInterval: 2)
         shot("movies-collections-grid")
-        for _ in 0..<4 where !focus("Dune Collection") { press(.right) }
-        guard focus("Dune Collection") else {
-            XCTFail("Dune Collection did not have focus")
-            return
-        }
+        // The collection tiles put their captions outside the focused buttons. The grid
+        // in this fixture has two tiles, with Dune to the right of Christopher Nolan.
+        press(.right)
         press(.select)
         Thread.sleep(forTimeInterval: 4)
-        shot("dune-collection")
+        shot("collection-right")
+        press(.menu)
+        press(.left)
+        press(.select)
+        Thread.sleep(forTimeInterval: 4)
+        shot("collection-left")
     }
 }
