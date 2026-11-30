@@ -1,0 +1,28 @@
+Application, 0x1058498e0, pid: 16716, label: 'Arc' <App element pid: 16716>
+  Window (Main), 0x1058495a0, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4404061472.4>
+    Other, 0x10584cbc0, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4386296448.5>
+      Other, 0x105849d00, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4404202992.6>
+        Other, 0x10584ca70, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4404118656.7>
+          Other, 0x10584a480, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4404171408.8>
+            Other, 0x105849e20, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4386394032.9>
+              ScrollView, 0x10584a240, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4388086272.33>
+                Other, 0x10584a360, {{0.0, 32.0}, {1210.0, 782.0}} <AX element pid: 16716, elementOrHash.elementID: 4405898416.34>
+                  Image, 0x10584a860, {{515.0, 227.5}, {180.0, 48.0}}, label: 'Arc Media Server' <AX element pid: 16716, elementOrHash.elementID: 4405913744.36>
+                  StaticText, 0x10584a980, {{468.8, 311.2}, {272.5, 41.0}}, label: 'Who's watching?' <AX element pid: 16716, elementOrHash.elementID: 4405914848.37>
+                  Button, 0x10584ae10, {{241.0, 400.5}, {152.0, 168.5}}, label: 'Jordan' <AX element pid: 16716, elementOrHash.elementID: 4404455472.43>
+                    StaticText, 0x10584af30, {{303.5, 439.2}, {27.0, 58.5}}, label: 'J' <AX element pid: 16716, elementOrHash.elementID: 4404196784.47>
+                    StaticText, 0x10584b050, {{289.2, 548.5}, {55.5, 20.5}}, label: 'Jordan' <AX element pid: 16716, elementOrHash.elementID: 4404455040.48>
+                  Button, 0x10584b170, {{433.0, 400.5}, {152.0, 168.5}}, label: 'Alex' <AX element pid: 16716, elementOrHash.elementID: 4404258784.44>
+                    StaticText, 0x10584b290, {{492.2, 439.2}, {33.5, 58.5}}, label: 'A' <AX element pid: 16716, elementOrHash.elementID: 4404257920.49>
+                    StaticText, 0x10584b3b0, {{491.8, 548.5}, {34.5, 20.5}}, label: 'Alex' <AX element pid: 16716, elementOrHash.elementID: 4404258352.50>
+                  Button, 0x10584b4d0, {{625.0, 400.5}, {152.0, 168.5}}, label: 'Kids' <AX element pid: 16716, elementOrHash.elementID: 4404303360.45>
+                    StaticText, 0x10584b5f0, {{685.2, 439.2}, {31.5, 58.5}}, label: 'K' <AX element pid: 16716, elementOrHash.elementID: 4404261536.51>
+                    StaticText, 0x10584b710, {{683.5, 548.5}, {35.0, 20.5}}, label: 'Kids' <AX element pid: 16716, elementOrHash.elementID: 4404305296.52>
+                  Button, 0x10584b830, {{817.0, 400.5}, {152.0, 168.5}}, label: 'Sam' <AX element pid: 16716, elementOrHash.elementID: 4404276992.46>
+                    StaticText, 0x10584b950, {{877.5, 439.2}, {31.0, 58.5}}, label: 'S' <AX element pid: 16716, elementOrHash.elementID: 4404447840.53>
+                    StaticText, 0x10584ba70, {{875.2, 548.5}, {35.5, 20.5}}, label: 'Sam' <AX element pid: 16716, elementOrHash.elementID: 4404451968.54>
+                  Button, 0x10584bb90, {{554.5, 764.0}, {101.0, 38.0}}, label: 'Sign Out' <AX element pid: 16716, elementOrHash.elementID: 4405916144.39>
+                Other, 0x10584bcb0, {{1177.0, 30.0}, {30.0, 774.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 16716, elementOrHash.elementID: 4386411840.35>
+                  Other, 0x10584bdd0, {{1204.0, 33.0}, {3.0, 768.0}} <AX element pid: 16716, elementOrHash.elementID: 4404319520.40>
+                Other, 0x10584bef0, {{1177.0, 30.0}, {30.0, 774.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 16716, elementOrHash.elementID: 4386411840.35>
+                  Other, 0x10584c010, {{1204.0, 33.0}, {3.0, 768.0}} <AX element pid: 16716, elementOrHash.elementID: 4404319520.40>

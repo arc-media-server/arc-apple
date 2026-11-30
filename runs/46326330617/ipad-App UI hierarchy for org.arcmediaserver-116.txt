@@ -1,0 +1,18 @@
+Application, 0x1058481b0, pid: 16716, label: 'Arc' <App element pid: 16716>
+  Window (Main), 0x10584cd70, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4404061472.4>
+    Other, 0x1058497c0, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4386296448.5>
+      Other, 0x105846cc0, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4404202992.6>
+        Other, 0x10584acf0, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4404118656.7>
+          Other, 0x105849be0, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4404171408.8>
+            Other, 0x10584c950, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4386394032.9>
+              ScrollView, 0x10584aab0, {{0.0, 0.0}, {1210.0, 834.0}} <AX element pid: 16716, elementOrHash.elementID: 4388086272.33>
+                Other, 0x10584abd0, {{0.0, 32.0}, {1210.0, 782.0}} <AX element pid: 16716, elementOrHash.elementID: 4405898416.34>
+                  Image, 0x10584a620, {{515.0, 241.5}, {180.0, 48.0}}, label: 'Arc Media Server' <AX element pid: 16716, elementOrHash.elementID: 4405913744.36>
+                  StaticText, 0x10584a740, {{468.8, 325.5}, {272.5, 41.0}}, label: 'Who's watching?' <AX element pid: 16716, elementOrHash.elementID: 4405914848.37>
+                  ActivityIndicator, 0x10584a000, {{595.0, 474.5}, {20.0, 20.0}}, value: 1 <AX element pid: 16716, elementOrHash.elementID: 4405915712.38>
+                    ActivityIndicator, 0x10584a120, {{595.0, 474.5}, {20.0, 20.0}}, value: 1 <AX element pid: 16716, elementOrHash.elementID: 4386554944.41>
+                  Button, 0x105d2fcd0, {{554.5, 764.0}, {101.0, 38.0}}, label: 'Sign Out' <AX element pid: 16716, elementOrHash.elementID: 4405916144.39>
+                Other, 0x105d35830, {{1177.0, 30.0}, {30.0, 774.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 16716, elementOrHash.elementID: 4386411840.35>
+                  Other, 0x105d14e20, {{1204.0, 33.0}, {3.0, 768.0}} <AX element pid: 16716, elementOrHash.elementID: 4404319520.40>
+                Other, 0x105d44510, {{1177.0, 30.0}, {30.0, 774.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 16716, elementOrHash.elementID: 4386411840.35>
+                  Other, 0x105d45b80, {{1204.0, 33.0}, {3.0, 768.0}} <AX element pid: 16716, elementOrHash.elementID: 4404319520.40>

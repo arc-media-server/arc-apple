@@ -1,0 +1,69 @@
+Failed to tap "player.close" Button: No matches found for Elements matching predicate '"player.close" IN identifiers' from input {(
+    Button, identifier: 'ToggleSideBar', label: 'Toggle sidebar',
+    Button, identifier: 'house', label: 'Home', Selected,
+    Button, identifier: 'bookmark', label: 'Watchlist',
+    Button, identifier: 'arrow.down.circle', label: 'Downloads',
+    Button, label: 'Libraries',
+    Button, identifier: 'magnifyingglass', label: 'Search',
+    Button, identifier: 'house', label: 'Home', Selected,
+    Button, identifier: 'bookmark', label: 'Watchlist',
+    Button, identifier: 'arrow.down.circle', label: 'Downloads',
+    Button, label: 'Libraries',
+    Button, identifier: 'settings.done', label: 'Done',
+    Button, identifier: 'settings.open', label: 'Settings',
+    Button, identifier: 'settings.join_code', label: 'Join with a Code',
+    Button, label: 'Use Another Server',
+    Button, label: 'Sign Out',
+    Button, identifier: 'send-device-logs', label: 'Send logs',
+    Button, label: 'About, 0.1.0 (1)',
+    Button, identifier: 'together.room', label: 'Watch Together: Dune',
+    Button, identifier: 'together.room', label: 'Watch Together: Dune: Part Two',
+    Button, identifier: 'together.code', label: 'Join with a Code',
+    Button, label: 'The Last of Us',
+    Button, label: 'Arrival',
+    Button, label: 'Interstellar',
+    Button, label: 'Up',
+    Button, label: 'Toy Story',
+    Button, label: 'Top Gun: Maverick',
+    Button, label: 'The Shawshank Redemption',
+    Button, label: 'The Matrix',
+    Button, label: 'The Grand Budapest Hotel',
+    Button, label: 'The Dark Knight',
+    Button, label: 'Spider-Man: Into the Spider-Verse',
+    Button, label: 'Parasite',
+    Button, label: 'Oppenheimer',
+    Button, label: 'Mad Max: Fury Road',
+    Button, label: 'La La Land',
+    Button, label: 'Knives Out',
+    Button, label: 'The Office',
+    Button, label: 'Breaking Bad',
+    Button, label: 'The Last of Us',
+    Button, label: 'Stranger Things',
+    Button, label: 'Severance'
+)}
+Possibly caused by runtime issues:
+Automation type mismatch: computed Button from legacy attributes vs Cell from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 75;
+    "XC_kAXXCAttributeElementBaseType" = "_UIFloatingTabBarItemCell";
+    "XC_kAXXCAttributeElementType" = "_UIFloatingTabBarItemCell";
+    "XC_kAXXCAttributeTraits" = 146297323520;
+}
+Automation type mismatch: computed Button from legacy attributes vs Cell from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 75;
+    "XC_kAXXCAttributeElementBaseType" = "_UIFloatingTabBarItemCell";
+    "XC_kAXXCAttributeElementType" = "_UIFloatingTabBarItemCell";
+    "XC_kAXXCAttributeTraits" = 146297323528;
+}
+Automation type mismatch: computed Button from legacy attributes vs Other from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 0;
+    "XC_kAXXCAttributeElementBaseType" = "_UIFloatingTabBarItemView";
+    "XC_kAXXCAttributeElementType" = "_UIFloatingTabBarItemView";
+    "XC_kAXXCAttributeTraits" = 8858370056;
+}
+Automation type mismatch: computed Button from legacy attributes vs Other from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 0;
+    "XC_kAXXCAttributeElementBaseType" = "_UIFloatingTabBarItemView";
+    "XC_kAXXCAttributeElementType" = "_UIFloatingTabBarItemView";
+    "XC_kAXXCAttributeTraits" = 8858370048;
+}
+See test report attachments for more detail.
