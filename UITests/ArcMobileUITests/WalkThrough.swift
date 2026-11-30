@@ -1,15 +1,19 @@
+import UIKit
 import XCTest
 
-/// Walks the iPhone app in the simulator against the stand-in Arc (UITests/StandIn/serve.py) and
-/// keeps a screenshot of each screen, so changes can be looked at without an iPhone. The workflow
+/// Walks the iPhone and iPad app in the simulator against the stand-in Arc (UITests/StandIn/serve.py) and
+/// keeps a screenshot of each screen, so changes can be looked at without a device. The workflow
 /// exports the screenshots from the test results. Nothing here checks playback on a real device.
 @MainActor
 final class MobileWalkThrough: XCTestCase {
     private var server: String { ProcessInfo.processInfo.environment["ARC_STANDIN_URL"] ?? "http://127.0.0.1:8080" }
 
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    private var browsingOrientation: UIDeviceOrientation { isPad ? .landscapeLeft : .portrait }
+
     func testWalkThrough() {
         continueAfterFailure = true
-        XCUIDevice.shared.orientation = .portrait
+        XCUIDevice.shared.orientation = browsingOrientation
         // A first launch with no server saved: the address screen.
         let app = XCUIApplication()
         app.launchArguments = ["-server", ""]
@@ -99,7 +103,7 @@ final class MobileWalkThrough: XCTestCase {
                 if !closeExtra.isHittable { app.tap(); pause(1) }
                 if closeExtra.exists { press(closeExtra) }
                 pause(2)
-                XCUIDevice.shared.orientation = .portrait
+                XCUIDevice.shared.orientation = browsingOrientation
                 pause(1)
             }
             app.swipeDown()
@@ -145,7 +149,7 @@ final class MobileWalkThrough: XCTestCase {
                     if close.exists { press(close) }
                 }
                 pause(2)
-                XCUIDevice.shared.orientation = .portrait
+                XCUIDevice.shared.orientation = browsingOrientation
                 pause(1)
             }
             back(app)
@@ -210,7 +214,7 @@ final class MobileWalkThrough: XCTestCase {
                 if !closePlayer.isHittable { app.tap(); pause(1) }
                 if closePlayer.exists { press(closePlayer) }
                 pause(2)
-                XCUIDevice.shared.orientation = .portrait
+                XCUIDevice.shared.orientation = browsingOrientation
                 pause(1)
             }
         }
@@ -230,7 +234,7 @@ final class MobileWalkThrough: XCTestCase {
             let leave = app.buttons["Leave"]
             if leave.waitForExistence(timeout: 3) { press(leave) } else { app.buttons["player.close"].tap() }
             pause(3)
-            XCUIDevice.shared.orientation = .portrait
+            XCUIDevice.shared.orientation = browsingOrientation
             pause(1)
         }
         app.swipeDown()
@@ -273,12 +277,14 @@ final class MobileWalkThrough: XCTestCase {
             pause(1)
         }
 
-        // iPad-sized layout isn't walked here; the same screens follow the size class.
-        XCUIDevice.shared.orientation = .landscapeLeft
-        pause(2)
-        shot("m17-home-landscape")
-        XCUIDevice.shared.orientation = .portrait
-        pause(2)
+        // The iPhone normally browses in portrait. The iPad is already in landscape.
+        if !isPad {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            pause(2)
+            shot("m17-home-landscape")
+            XCUIDevice.shared.orientation = browsingOrientation
+            pause(2)
+        }
 
         // Search, last: its field takes the tab bar's place.
         tap(app.tabBars.buttons["Search"])

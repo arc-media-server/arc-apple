@@ -7,8 +7,12 @@ set -e
 mkdir -p small
 python3 - <<'PY'
 import json, os, shutil
-# The Apple TV's walk, then the iPhone's (its names start with "m").
-for folder, prefix in (("screenshots", ""), ("screenshots/iphone", "iphone-")):
+# Preserve the Apple TV and iPhone names. Prefix iPad shots so both mobile walks can coexist.
+for folder, image_prefix, text_prefix in (
+    ("screenshots", "", ""),
+    ("screenshots/iphone", "", "iphone-"),
+    ("screenshots/ipad", "ipad-", "ipad-"),
+):
     path = os.path.join(folder, "manifest.json")
     m = json.load(open(path)) if os.path.exists(path) else []
     for test in m:
@@ -17,9 +21,9 @@ for folder, prefix in (("screenshots", ""), ("screenshots/iphone", "iphone-")):
             ext = os.path.splitext(a["exportedFileName"])[1].lower()
             # Screenshots become small JPEGs; text (failure details) is kept; recordings are left out.
             if ext == ".png":
-                shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join("small", name + ".png"))
+                shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join("small", image_prefix + name + ".png"))
             elif ext == ".txt":
-                shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join("small", f"{prefix}{name}-{i}.txt"))
+                shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join("small", f"{text_prefix}{name}-{i}.txt"))
 PY
 for f in small/*.png; do [ -e "$f" ] || continue; sips -s format jpeg -s formatOptions 80 -Z 1280 "$f" --out "${f%.png}.jpg" >/dev/null || true; rm "$f"; done
 cp standin.log small/ 2>/dev/null || true
