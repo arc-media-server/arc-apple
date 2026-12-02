@@ -52,8 +52,13 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         NSLocalNetworkUsageDescription: Arc connects to your Arc server on your home network.
+        ArcSharedLinkService: "$(ARC_SHARED_LINK_SERVICE)"
     settings:
+      configs:
+        Debug:
+          ARC_SHARED_LINK_SERVICE: "https://link-staging.arcmediaserver.org"
       base:
+        ARC_SHARED_LINK_SERVICE: ""
         PRODUCT_BUNDLE_IDENTIFIER: org.arcmediaserver.apple.tv
         PRODUCT_NAME: Arc
         # The layered icon and Top Shelf images, from arc-media-server's docs/brand.

@@ -176,6 +176,22 @@ final class AppModel {
         return health
     }
 
+    /// Persists a shared link only after the new server verifies the issued session.
+    func acceptSharedLink(to url: URL, token newToken: String, status: AuthStatus) {
+        DeviceLogs.shared.clear()
+        forgetServerName()
+        saveAutomaticProfile(nil)
+        profile = nil
+        pendingLink = nil
+        api = makeAPI(url)
+        UserDefaults.standard.set(url.absoluteString, forKey: Self.serverKey)
+        Shared.setServer(url)
+        signedIn(token: newToken)
+        if status.friend, let friend = status.profile {
+            chose(friend)
+        }
+    }
+
     func signedIn(token newToken: String) {
         Keychain.save(newToken)
         token.set(newToken)

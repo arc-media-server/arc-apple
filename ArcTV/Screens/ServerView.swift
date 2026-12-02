@@ -10,6 +10,10 @@ struct ServerView: View {
     /// Arc servers found on the home network (as Android's server screen): nil off a home network.
     @State private var found: [FoundServer]? = nil
     @State private var searching = false
+    @State private var showSharedLink = false
+    private static let sharedService = SharedTVLink.serverOrigin(
+        Bundle.main.object(forInfoDictionaryKey: "ArcSharedLinkService") as? String
+    )
     @FocusState private var focus: String?
 
     var body: some View {
@@ -33,6 +37,11 @@ struct ServerView: View {
                 }
                 .arcGlassButton(prominent: true)
                 .disabled(checking)
+                if Self.sharedService != nil {
+                    Button(L("shared_link.title")) { showSharedLink = true }
+                        .arcGlassButton()
+                        .disabled(checking)
+                }
             }
             .padding(.top, 56)
             Group {
@@ -54,6 +63,11 @@ struct ServerView: View {
         .frame(width: 1120, alignment: .leading)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AuthGlow())
+        .fullScreenCover(isPresented: $showSharedLink) {
+            if let service = Self.sharedService {
+                SharedLinkView(service: service)
+            }
+        }
         .task { await search() }
     }
 
