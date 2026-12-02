@@ -531,3 +531,12 @@
 "downloads.failed_conversion_title" = "A smaller copy of this title can't be made. Download the original instead.";
 "downloads.original_instead" = "Download Original Instead";
 "downloads.retry_title" = "Didn't Download";
+
+"shared_link.title" = "Link with phone";
+"shared_link.preparing" = "Preparing your code…";
+"shared_link.instructions" = "Open Link a Device in Arc on your phone or computer. Scan the QR code or enter the eight-digit code.";
+"shared_link.destination" = "Connect to %@?";
+"shared_link.connect" = "Connect to this server";
+"shared_link.expired" = "The code expired. Get a new code to continue.";
+"shared_link.failure" = "Couldn’t finish linking. Try a new code or enter the server address.";
+"shared_link.cancel" = "Cancel";
