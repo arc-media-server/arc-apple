@@ -1,0 +1,4 @@
+Query chain:
+ →Find: Target Application 'org.arcmediaserver.apple.tv'
+  ↪︎Find: Descendants matching type StaticText
+    ↪︎Find: Elements matching predicate '"Logs sent." IN identifiers'
