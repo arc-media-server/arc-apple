@@ -120,6 +120,11 @@ public struct SearchResults: Codable, Sendable {
 
     @Default<Defaults.List<GenreMatch>> public var genres: [GenreMatch]
 
+    public var topTitleKind: String?
+
+    /// Title sections follow the best matching type reported by Arc. Older servers default to films.
+    public var showsFirst: Bool { topTitleKind == "series" }
+
     public var isEmpty: Bool {
         movies.isEmpty && shows.isEmpty && episodes.isEmpty && collections.isEmpty && people.isEmpty && genres.isEmpty
     }

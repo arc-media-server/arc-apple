@@ -20,8 +20,13 @@ struct SearchView: View {
                 } else if let results, results.isEmpty {
                     Text(L("search.nothing", text)).foregroundStyle(ArcColor.muted).padding(.horizontal, 80)
                 } else if let results {
-                    titles(L("search.movies"), results.movies)
-                    titles(L("search.shows"), results.shows)
+                    if results.showsFirst {
+                        titles(L("search.shows"), results.shows)
+                        titles(L("search.movies"), results.movies)
+                    } else {
+                        titles(L("search.movies"), results.movies)
+                        titles(L("search.shows"), results.shows)
+                    }
                     episodes(results.episodes)
                     collections(results.collections)
                     people(results.people)

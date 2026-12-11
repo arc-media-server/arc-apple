@@ -20,8 +20,13 @@ struct MobileSearchScreen: View {
                 } else if let results, results.isEmpty {
                     MobileMessage(title: L("search.nothing", text.trimmingCharacters(in: .whitespaces)))
                 } else if let results {
-                    titles(L("search.movies"), results.movies, .poster)
-                    titles(L("search.shows"), results.shows, .poster)
+                    if results.showsFirst {
+                        titles(L("search.shows"), results.shows, .poster)
+                        titles(L("search.movies"), results.movies, .poster)
+                    } else {
+                        titles(L("search.movies"), results.movies, .poster)
+                        titles(L("search.shows"), results.shows, .poster)
+                    }
                     titles(L("search.episodes"), results.episodes, .thumb)
                     if !results.collections.isEmpty {
                         section(L("search.collections")) {
