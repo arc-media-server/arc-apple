@@ -127,7 +127,7 @@ public struct SearchResults: Codable, Sendable {
 
 /// How a library's grid is sorted, as the web's library page offers (the value /items takes).
 public enum LibrarySort: String, CaseIterable, Sendable {
-    case title, added, released = "release", year, rating, runtime, lastPlayed = "watched"
+    case title, added, released = "release", year, rating, runtime, lastPlayed = "watched", shuffle
 }
 
 /// A library grid's sort and filters, as /items query parameters.

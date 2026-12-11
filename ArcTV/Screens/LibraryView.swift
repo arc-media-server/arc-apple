@@ -166,9 +166,9 @@ struct LibraryView: View {
         Menu {
             ForEach(LibrarySort.allCases, id: \.self) { sort in
                 Button {
-                    if query.sort == sort { query.reversed.toggle() } else { query.sort = sort; query.reversed = false }
+                    if query.sort == sort { if sort != .shuffle { query.reversed.toggle() } } else { query.sort = sort; query.reversed = false }
                 } label: {
-                    if query.sort == sort {
+                    if query.sort == sort && sort != .shuffle {
                         Label(sortName(sort), systemImage: query.reversed ? "arrow.up" : "arrow.down")
                     } else {
                         Text(sortName(sort))
@@ -384,6 +384,7 @@ struct LibraryView: View {
         case .rating: return L("library.sort_rating")
         case .runtime: return L("library.sort_runtime")
         case .lastPlayed: return L("library.sort_watched")
+        case .shuffle: return L("library.sort_shuffle")
         }
     }
 

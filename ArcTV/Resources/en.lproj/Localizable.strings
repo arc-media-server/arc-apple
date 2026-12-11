@@ -531,3 +531,6 @@
 "downloads.failed_conversion_title" = "A smaller copy of this title can't be made. Download the original instead.";
 "downloads.original_instead" = "Download Original Instead";
 "downloads.retry_title" = "Didn't Download";
+
+"library.sort_shuffle" = "Shuffle";
+"library.filters" = "Filters";
