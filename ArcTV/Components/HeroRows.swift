@@ -198,8 +198,7 @@ struct HeroRows<Header: View>: View {
             browse.play(PlayRequest(item: item, startMs: item.resumeMs, queueEntry: card.id))
             return
         }
-        // Episodes on Continue Watching play at once, as Plex's do; everything else opens its page.
-        if item.isEpisode && card.progress != nil {
+        if row.continueRow && app.playFromContinue && item.playable && item.available {
             browse.play(PlayRequest(item: item, startMs: item.resumeMs))
         } else {
             openRoute(.item(item))

@@ -312,6 +312,7 @@ public struct Prefs: Codable, Sendable {
     /// Hide Spoilers: unwatched episodes' stills and descriptions stay back.
     @Default<Defaults.False> public var hideSpoilers: Bool
     @Default<Defaults.False> public var showMissingEpisodes: Bool
+    @Default<Defaults.False> public var playFromContinue: Bool
     public var subtitleStyle: SubtitleStyle?
 
     public init(home: [HomeRowPref] = [], splitUpNext: Bool = false, libraryOrder: [Int64] = [], watchlistPosition: Int = 0) {

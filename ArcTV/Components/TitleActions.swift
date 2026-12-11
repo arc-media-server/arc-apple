@@ -162,6 +162,11 @@ struct TitleActions: View {
                 Label(L("together.menu"), systemImage: "person.2")
             }
         }
+        if !onPage && continueRow && !item.isEpisode {
+            Button { openRoute(.item(item)) } label: {
+                Label(L("actions.view_details"), systemImage: "info.circle")
+            }
+        }
         if !onPage, item.isEpisode, let show = item.parentId {
             Button { openRoute(.item(Item(id: show, kind: "series", title: item.seriesTitle ?? item.title))) } label: {
                 Label(L("actions.go_to_show"), systemImage: "tv")
