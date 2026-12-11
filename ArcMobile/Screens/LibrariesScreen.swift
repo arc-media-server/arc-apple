@@ -73,7 +73,11 @@ struct MobileLibraryScreen: View {
     enum Show: Hashable { case recommended, titles, collections }
     @State private var show: Show
     @State private var recommended: [LoadedRow] = []
-    @State private var query = LibraryQuery()
+    @State private var query: LibraryQuery
+    @State private var facets: Facets?
+    @State private var facetProblem: String?
+    @State private var loadedQuery: LibraryQuery?
+    @State private var showingFilters = false
     @State private var items: [Item] = []
     @State private var total = 0
     @State private var collections: [CollectionSummary] = []
@@ -88,6 +92,9 @@ struct MobileLibraryScreen: View {
         self.title = title
         // A genre's titles open on the grid; a library opens on Recommended.
         _show = State(initialValue: genre == nil ? .recommended : .titles)
+        var query = LibraryQuery()
+        query.genre = genre
+        _query = State(initialValue: query)
     }
 
     var body: some View {
@@ -110,16 +117,24 @@ struct MobileLibraryScreen: View {
                 }
                 .refreshable { await reload() }
                 .toolbar {
-                    if show == .titles { ToolbarItem(placement: .topBarTrailing) { sortMenu } }
+                    if show == .titles {
+                        ToolbarItemGroup(placement: .topBarTrailing) {
+                            sortMenu
+                            Button { showingFilters = true } label: {
+                                Label(L("library.filters"), systemImage: query.filtered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                            }
+                            .accessibilityIdentifier("library.filters")
+                        }
+                    }
                 }
                 .task(id: [String(describing: show), String(describing: query)]) { await reload() }
                 .task(id: browse.changes) { if !loading { await reload() } }
+                .sheet(isPresented: $showingFilters) { filterSheet }
             }
         }
         .navigationTitle(title ?? library.name)
         .navigationBarTitleDisplayMode(.inline)
         .background(PageWash())
-        .onAppear { if let genre, query.genre == nil { query.genre = genre } }
     }
 
     @ViewBuilder private var content: some View {
@@ -163,20 +178,103 @@ struct MobileLibraryScreen: View {
 
     private var sortMenu: some View {
         Menu {
-            Picker(L("mobile.sort"), selection: $query.sort) {
+            Picker(L("mobile.sort"), selection: Binding(get: { query.sort }, set: {
+                if query.sort != $0 {
+                    query.sort = $0
+                    query.reversed = false
+                }
+            })) {
                 ForEach(LibrarySort.allCases, id: \.self) { Text(Self.sortName($0)).tag($0) }
             }
-            Toggle(isOn: $query.reversed) { Label(L("mobile.sort_reversed"), systemImage: "arrow.up.arrow.down") }
-            Toggle(isOn: Binding(get: { query.unwatchedOnly }, set: { query.setUnwatched($0) })) {
-                Label(L("library.unwatched"), systemImage: "eye.slash")
-            }
-            if query.filtered && genre == nil {
-                Button(L("library.clear_filters"), role: .destructive) { query = query.cleared }
+            if query.sort != .shuffle {
+                Toggle(isOn: $query.reversed) { Label(L("mobile.sort_reversed"), systemImage: "arrow.up.arrow.down") }
             }
         } label: {
-            Label(L("mobile.sort"), systemImage: query.filtered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+            Label(L("mobile.sort"), systemImage: "arrow.up.arrow.down")
         }
         .accessibilityIdentifier("library.sort")
+    }
+
+    private var filterSheet: some View {
+        NavigationStack {
+            Form {
+                if let facetProblem {
+                    Section {
+                        Text(facetProblem).foregroundStyle(ArcColor.error)
+                        Button(L("common.retry")) { Task { await loadFacets() } }
+                    }
+                }
+                Toggle(L("library.unwatched"), isOn: Binding(get: { query.unwatchedOnly }, set: { query.setUnwatched($0) }))
+                choices(L("library.watch_status"), values: ["played", "unstarted"],
+                        selection: Binding(get: { query.watchState }, set: { query.setWatchState($0) })) {
+                    L($0 == "played" ? "library.watch_played" : "library.watch_unstarted")
+                }
+                if genre == nil {
+                    choices(L("library.genre"), values: facets?.genres.map(\.value) ?? [], selection: $query.genre)
+                }
+                choices(L("library.decade"), values: (facets?.decades.map(\.value) ?? []).sorted(by: >), selection: $query.decade) {
+                    L("library.decade_value", $0)
+                }
+                choices(L("library.resolution"), values: facets?.resolutions.map(\.value) ?? [], selection: $query.resolution) {
+                    switch $0 {
+                    case "4k": return "4K"
+                    case "1080", "720": return "\($0)p"
+                    case "sd": return "SD"
+                    default: return $0
+                    }
+                }
+                choices(L("library.hdr"), values: Facets.offered(facets?.dynamicRanges ?? [], chosen: query.dynamicRange),
+                        selection: $query.dynamicRange) { Quality.dynamicRange($0) ?? L("library.hdr_unknown") }
+                choices(L("library.video_format"), values: Facets.offered(facets?.videoCodecs ?? [], chosen: query.videoCodec),
+                        selection: $query.videoCodec, label: Quality.videoCodec)
+                choices(L("library.audio_format"), values: Facets.offered(facets?.audioCodecs ?? [], chosen: query.audioCodec),
+                        selection: $query.audioCodec) { Quality.audioCodec($0) ?? $0 }
+                let channels = Facets.offered(facets?.audioChannels ?? [], chosen: query.audioChannels)
+                choices(L("library.audio_channels"), values: channels.sorted { (Int($0) ?? 0) > (Int($1) ?? 0) },
+                        selection: $query.audioChannels) {
+                    switch Int($0) {
+                    case 1: return L("library.mono")
+                    case 2: return L("library.stereo")
+                    default: return Quality.channels(Int($0)) ?? $0
+                    }
+                }
+                if query.filterCount > (genre == nil ? 0 : 1) {
+                    Button(L("library.clear_filters"), role: .destructive) {
+                        var cleared = query.cleared
+                        cleared.genre = genre
+                        query = cleared
+                    }
+                }
+            }
+            .navigationTitle(L("library.filters"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("mobile.done")) { showingFilters = false }
+                }
+            }
+            .task {
+                if facets == nil { await loadFacets() }
+            }
+        }
+    }
+
+    private func loadFacets() async {
+        let (answer, problem) = await loadPage(app, "library filters") { try await $0.facets(libraryId: library.id) }
+        if let answer { facets = answer }
+        facetProblem = problem
+    }
+
+    @ViewBuilder
+    private func choices(_ title: String, values: [String], selection: Binding<String?>,
+                         label: @escaping (String) -> String = { $0 }) -> some View {
+        let offered = values + (selection.wrappedValue.map { values.contains($0) ? [] : [$0] } ?? [])
+        if !offered.isEmpty {
+            Picker(title, selection: selection) {
+                Text(L("library.any")).tag(String?.none)
+                ForEach(offered, id: \.self) { value in Text(label(value)).tag(Optional(value)) }
+            }
+        }
     }
 
     static func sortName(_ sort: LibrarySort) -> String {
@@ -188,11 +286,12 @@ struct MobileLibraryScreen: View {
         case .rating: return L("library.sort_rating")
         case .runtime: return L("library.sort_runtime")
         case .lastPlayed: return L("library.sort_watched")
+        case .shuffle: return L("library.sort_shuffle")
         }
     }
 
     private func reload() async {
-        if let genre, query.genre == nil { query.genre = genre; return }
+        let requestedQuery = query
         problem = nil
         let started = Date()
         switch show {
@@ -206,9 +305,11 @@ struct MobileLibraryScreen: View {
         case .titles:
             let params = query.parameters(library: library, offset: 0, limit: Self.page)
             let (page, failed) = await loadPage(app, "library") { try await $0.items(params) }
+            guard !Task.isCancelled, show == .titles, query == requestedQuery else { return }
             if let page {
                 items = page.items
                 total = page.total
+                loadedQuery = requestedQuery
                 ArcLogApp.debug("library \(library.id): \(page.items.count) of \(page.total) titles in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
             }
             problem = failed
@@ -221,11 +322,13 @@ struct MobileLibraryScreen: View {
     }
 
     private func more() async {
-        guard show == .titles, !loadingMore, items.count < total else { return }
+        guard show == .titles, !loadingMore, loadedQuery == query, items.count < total else { return }
         loadingMore = true
         defer { loadingMore = false }
-        let params = query.parameters(library: library, offset: items.count, limit: Self.page)
+        let requestedQuery = query
+        let params = requestedQuery.parameters(library: library, offset: items.count, limit: Self.page)
         let (page, _) = await loadPage(app, "library page") { try await $0.items(params) }
+        guard !Task.isCancelled, show == .titles, query == requestedQuery else { return }
         if let page { items += page.items.filter { new in !items.contains { $0.id == new.id } } }
     }
 }
