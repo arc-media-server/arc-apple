@@ -118,9 +118,9 @@ extension ArcAPI {
     }
 }
 
-// Never follow a redirect carrying a diagnostics POST to another destination.
-final class DeviceLogRedirectPolicy: NSObject, URLSessionTaskDelegate, Sendable {
-    static let shared = DeviceLogRedirectPolicy()
+// Never follow a redirect for a request carrying private data.
+final class NoRedirectPolicy: NSObject, URLSessionTaskDelegate, Sendable {
+    static let shared = NoRedirectPolicy()
 
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {

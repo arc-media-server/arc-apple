@@ -28,6 +28,9 @@ struct MobileRoot: View {
     @Environment(DownloadManager.self) private var downloads
     @Environment(\.scenePhase) private var scenePhase
 
+    @State private var friendHandoff: FriendHandoff?
+    @State private var tabSession = UUID()
+
     var body: some View {
         ZStack {
             ArcColor.background.ignoresSafeArea()
@@ -36,7 +39,7 @@ struct MobileRoot: View {
             case .server: MobileServerScreen()
             case .signIn: MobileSignInScreen()
             case .profiles: MobileProfilesScreen()
-            case .home: MobileTabs()
+            case .home: MobileTabs().id(tabSession)
             }
         }
         .task { await app.launch() }
@@ -52,8 +55,19 @@ struct MobileRoot: View {
         .onChange(of: app.stage) { _, stage in
             if stage != .home { downloads.detach(forget: stage == .signIn || stage == .server) }
         }
+        .sheet(item: $friendHandoff) { invite in
+            MobileFriendHandoff(invite: invite) {
+                downloads.detach(forget: true)
+                tabSession = UUID()
+                friendHandoff = nil
+            }
+        }
         .onOpenURL { url in
-            if let link = Shared.link(url) { app.pendingLink = link }
+            if let invite = FriendHandoff(url: url) {
+                if friendHandoff == nil { friendHandoff = invite }
+            } else if let link = Shared.link(url) {
+                app.pendingLink = link
+            }
         }
     }
 }
