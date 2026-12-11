@@ -43,6 +43,7 @@ final class AppModel {
     /// The profile's Hide Spoilers, for every screen (from its prefs, kept up to date by Settings).
     var hideSpoilers = false
     var showMissingEpisodes = false
+    var playFromContinue = false
 
     /// Arc's live updates (GET /api/v1/events) while a profile's pages are on screen: each count
     /// goes up when Arc says something those pages show changed, and they reload in place.
@@ -96,6 +97,7 @@ final class AppModel {
                 guard let prefs = try? await api.prefs(), self.api === api, profile?.id == profileId else { return }
                 hideSpoilers = prefs.hideSpoilers
                 showMissingEpisodes = prefs.showMissingEpisodes
+                playFromContinue = prefs.playFromContinue
             }
         }
     }
@@ -185,6 +187,7 @@ final class AppModel {
     func chose(_ profile: Profile) {
         self.profile = profile
         showMissingEpisodes = false
+        playFromContinue = false
         stage = .home
         // This profile's own stream, from the start (MainView opens it while on screen).
         relay.api = api

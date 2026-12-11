@@ -96,6 +96,7 @@
 "actions.mark_unwatched" = "Mark as Unwatched";
 "actions.watchlist_add" = "Add to Watchlist";
 "actions.watchlist_remove" = "Remove from Watchlist";
+"actions.view_details" = "View Details";
 "actions.go_to_show" = "Go to Show";
 "actions.remove_from_continue" = "Remove from Continue Watching";
 "actions.season_watched" = "Mark Season as Watched";

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// A title on a row or grid: rounded artwork with how far through, the corner badge, and its name
 /// with the year or episode number under it (the same words as the TV's cards). A tap opens it
-/// (or plays an episode part-way through, as Plex's Continue Watching); touching and holding
+/// (or plays a Continue Watching card when the profile asks); touching and holding
 /// shows its actions, as iOS's context menus.
 struct MobileCard: View {
     @Environment(AppModel.self) private var app
@@ -78,7 +78,7 @@ struct MobileCard: View {
         let item = card.item
         if let queueEntry {
             browse.play(PlayRequest(item: item, startMs: item.resumeMs, queueEntry: queueEntry))
-        } else if item.isEpisode && card.progress != nil {
+        } else if continueRow && app.playFromContinue && item.playable && item.available {
             browse.play(PlayRequest(item: item, startMs: item.resumeMs))
         } else {
             openRoute(.item(item))

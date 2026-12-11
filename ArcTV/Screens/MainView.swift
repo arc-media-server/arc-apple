@@ -381,6 +381,7 @@ struct MainView: View {
             watchlistAt = prefs.watchlistPosition
             app.hideSpoilers = prefs.hideSpoilers
             app.showMissingEpisodes = prefs.showMissingEpisodes
+            app.playFromContinue = prefs.playFromContinue
         } catch let error as APIError where error.status == 401 {
             app.tokenRefused()
         } catch is CancellationError {

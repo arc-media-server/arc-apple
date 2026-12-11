@@ -179,9 +179,13 @@ struct MobileTabs: View {
         let (answer, _) = await loadPage(app, "libraries") { api in
             async let prefs = api.prefs()
             async let libs = api.libraries()
-            return orderedLibraries(try await libs, order: try await prefs.libraryOrder)
+            let (profilePrefs, libraries) = try await (prefs, libs)
+            return (orderedLibraries(libraries, order: profilePrefs.libraryOrder), profilePrefs.playFromContinue)
         }
-        if let answer { libraries = answer }
+        if let answer {
+            libraries = answer.0
+            app.playFromContinue = answer.1
+        }
     }
 
     /// arcmediaserver://open/<id> opens the title's page on Home; arcmediaserver://play/<id> plays it.
