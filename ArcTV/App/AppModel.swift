@@ -176,6 +176,38 @@ final class AppModel {
         return health
     }
 
+    #if os(iOS)
+    /// Verify the new friend session before changing the current server or profile.
+    func acceptFriendHandoff(_ handoff: FriendHandoff) async throws {
+        let originalAPI = api
+        let originalStage = stage
+        let originalProfile = profile?.id
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.finishTasksAndInvalidate() }
+        let candidate = ArcAPI(baseURL: handoff.server, session: session) { nil }
+        let newToken = try await candidate.claimFriendHandoff(code: handoff.code, device: deviceName)
+        let signedIn = ArcAPI(baseURL: handoff.server, session: session) { newToken }
+        let status = try await signedIn.authStatus()
+        guard status.signedIn, status.friend, let friend = status.profile else { throw NotArc() }
+        try Task.checkCancellation()
+        guard api === originalAPI, stage == originalStage, profile?.id == originalProfile else {
+            throw CancellationError()
+        }
+        DeviceLogs.shared.clear()
+        forgetServerName()
+        onLocalNetwork = status.local
+        saveAutomaticProfile(nil)
+        pendingLink = nil
+        hideSpoilers = false
+        api = makeAPI(handoff.server)
+        UserDefaults.standard.set(handoff.server.absoluteString, forKey: Self.serverKey)
+        Shared.setServer(handoff.server)
+        self.signedIn(token: newToken)
+        chose(friend)
+        log.info("signed in from a friend invite")
+    }
+    #endif
+
     func signedIn(token newToken: String) {
         Keychain.save(newToken)
         token.set(newToken)
@@ -233,8 +265,9 @@ final class AppModel {
     }
 
     private func learnServerName() async {
-        if let local = try? await api?.authStatus().local { onLocalNetwork = local }
-        guard let name = try? await api?.identity().name, !name.isEmpty else { return }
+        guard let client = api else { return }
+        if let local = try? await client.authStatus().local, api === client { onLocalNetwork = local }
+        guard let name = try? await client.identity().name, !name.isEmpty, api === client else { return }
         serverName = name
         UserDefaults.standard.set(name, forKey: Self.serverNameKey)
     }

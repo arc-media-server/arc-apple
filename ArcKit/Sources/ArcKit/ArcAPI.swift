@@ -70,6 +70,17 @@ public final class ArcAPI: Sendable {
         }
     }
 
+    public func claimFriendHandoff(code: String, device: String) async throws -> String {
+        let route = "auth/friend-handoff/claim"
+        let body = try JSONSerialization.data(withJSONObject: ["code": code, "device": device])
+        let (status, data) = try await raw("POST", route, body: body, route: route)
+        guard status == 200 else { throw failure(status, data, route) }
+        // Keep malformed credential responses out of logs.
+        guard let answer = try? ArcJSON.decoder.decode(TokenAnswer.self, from: data),
+              !answer.token.isEmpty else { throw UnexpectedAnswer() }
+        return answer.token
+    }
+
     public func authStatus() async throws -> AuthStatus { try await get("auth/status") }
 
     public func chooseProfile(id: String, pin: String?) async throws -> Profile {
@@ -233,7 +244,8 @@ public final class ArcAPI: Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         do {
-            let delegate = route == "client-logs" ? DeviceLogRedirectPolicy.shared : nil
+            let privatePost = route == "client-logs" || route == "auth/friend-handoff/claim"
+            let delegate = privatePost ? NoRedirectPolicy.shared : nil
             let (data, response) = try await session.data(for: request, delegate: delegate)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             if status >= 500 && route != "client-logs" { DeviceLogs.shared.record(.warn, .requestFailed) }

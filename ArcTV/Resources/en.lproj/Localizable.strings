@@ -531,3 +531,9 @@
 "downloads.failed_conversion_title" = "A smaller copy of this title can't be made. Download the original instead.";
 "downloads.original_instead" = "Download Original Instead";
 "downloads.retry_title" = "Didn't Download";
+
+"mobile.friend_handoff_title" = "Open this server in Arc?";
+"mobile.friend_handoff_switch" = "Continuing switches Arc to the friend profile from your browser.";
+"mobile.friend_handoff_continue" = "Continue";
+"mobile.friend_handoff_failed" = "Arc couldn't sign in with this app link. Return to your browser for a new one.";
+"mobile.friend_handoff_expired" = "This app link has expired or was already used. Return to your browser for a new one.";
